@@ -72,6 +72,17 @@ The end-to-end test was run twice: with the tiny checkpoints (M2 with the role p
 passes. The v1 demo page and its dependency are gone: a case-insensitive search of the repository for its
 framework's name finds nothing.
 
+**Fresh clone** (a new clone and a new virtualenv on Linux; `download.pytorch.org` was blocked, so the venv reused
+the torch 2.15.0 build already installed through a `.pth` link, and every other package was installed fresh):
+
+| Command | Outcome |
+|---|---|
+| `make setup` | finished in 2 min 7 s |
+| `make demo SUBSET=200 PORT=8090` | downloaded CSAbstruct and SciTLDR, trained the tiny M1, M2 and M4 on the subset, downloaded the two other sample papers, ran `npm ci`, built the web app and served it; `/api/health` answered 260 s after the start |
+| browser check on that server | uploading the SciFact sample gave the quick summary, and clicking a citation highlighted the paragraph in the PDF, with no page errors |
+
+This was checked on Linux; the macOS run is listed as a follow-up in CONTRIBUTIONS.md.
+
 ## Earlier runs (version 1 build session, 2026-12-10)
 
 **Development environment** (Python 3.13, ruff 0.17.6, pytest 9.2, CPU, 4 cores):
