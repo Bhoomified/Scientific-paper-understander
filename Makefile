@@ -1,8 +1,10 @@
 PYTHON ?= python
 SUBSET ?=
 SEEDS ?= 0 1 2
+HOST ?= 127.0.0.1
+PORT ?= 8000
 
-.PHONY: setup data test lint train-tiny experiments-tiny figures api app leakage
+.PHONY: setup data test lint train-tiny experiments-tiny figures api app demo demo-setup samples web-install web-dev web-build web-test web-lint e2e leakage
 
 setup:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -11,6 +13,9 @@ setup:
 data:
 	$(PYTHON) scripts/download_data.py --datasets csabstruct scitldr qasper scifact
 	$(PYTHON) scripts/check_leakage.py --write
+
+samples:
+	$(PYTHON) scripts/download_samples.py
 
 leakage:
 	$(PYTHON) scripts/check_leakage.py
@@ -35,7 +40,31 @@ figures:
 	$(PYTHON) scripts/make_figures.py
 
 api:
-	$(PYTHON) -m uvicorn papertrace.api.main:app --host 0.0.0.0 --port 8000
+	$(PYTHON) -m uvicorn papertrace.api.main:app --host $(HOST) --port $(PORT)
 
-app:
-	$(PYTHON) -m streamlit run app/streamlit_app.py
+web-install:
+	cd web && npm ci
+
+web-dev:
+	cd web && npm run dev
+
+web-build:
+	cd web && npm run build
+
+web-test:
+	cd web && npm run test
+
+web-lint:
+	cd web && npm run lint
+
+e2e:
+	cd web && npx playwright test
+
+demo-setup:
+	$(PYTHON) scripts/demo_setup.py $(if $(SUBSET),--subset $(SUBSET))
+
+demo: demo-setup web-build
+	@echo "PaperTrace is starting on http://$(HOST):$(PORT)"
+	$(PYTHON) -m uvicorn papertrace.api.main:app --host $(HOST) --port $(PORT)
+
+app: demo
