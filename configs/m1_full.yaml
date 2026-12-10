@@ -1,0 +1,12 @@
+# M1 rhetorical-role classifier, GPU full mode (SciBERT sentence encoder).
+_base: m1_tiny.yaml
+mode: full
+output_dir: checkpoints/m1_full
+model:
+  pretrained: allenai/scibert_scivocab_uncased
+  max_sentence_tokens: 128
+train:
+  epochs: 8
+  batch_size: 8
+  lr_encoder: 2.0e-5
+  lr_head: 1.0e-3
