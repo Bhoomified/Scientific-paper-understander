@@ -1,0 +1,4 @@
+model,seed,params,train_time_s,infer_ms_per_item,item
+M4 tiny cross-encoder,0,2203138,954.62,3.5583,claim-evidence pair
+M4 tiny cross-encoder,1,2203266,982.13,3.2674,claim-evidence pair
+M4 tiny cross-encoder,2,2202626,1072.49,3.4547,claim-evidence pair

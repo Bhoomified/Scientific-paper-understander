@@ -1,0 +1,58 @@
+dataset,split,statistic,value
+CSAbstruct,train,abstracts,1642.0
+CSAbstruct,train,sentences,11175.0
+CSAbstruct,train,sentences per abstract,6.8057
+CSAbstruct,train,share background,0.3179
+CSAbstruct,train,share objective,0.1176
+CSAbstruct,train,share method,0.3193
+CSAbstruct,train,share result,0.2143
+CSAbstruct,train,share other,0.0309
+CSAbstruct,dev,abstracts,289.0
+CSAbstruct,dev,sentences,1984.0
+CSAbstruct,dev,sentences per abstract,6.8651
+CSAbstruct,dev,share background,0.3367
+CSAbstruct,dev,share objective,0.1184
+CSAbstruct,dev,share method,0.3075
+CSAbstruct,dev,share result,0.2046
+CSAbstruct,dev,share other,0.0328
+CSAbstruct,test,abstracts,226.0
+CSAbstruct,test,sentences,1349.0
+CSAbstruct,test,sentences per abstract,5.969
+CSAbstruct,test,share background,0.3655
+CSAbstruct,test,share objective,0.1149
+CSAbstruct,test,share method,0.3121
+CSAbstruct,test,share result,0.1623
+CSAbstruct,test,share other,0.0452
+SciTLDR-A,train,papers,1992.0
+SciTLDR-A,train,TLDRs per paper,1.0
+SciTLDR-A,train,words per TLDR,20.9759
+SciTLDR-AIC,train,proxy queries,1982.0
+SciTLDR-AIC,train,candidate sentences per query,40.116
+SciTLDR-A,dev,papers,619.0
+SciTLDR-A,dev,TLDRs per paper,2.3473
+SciTLDR-A,dev,words per TLDR,23.8968
+SciTLDR-AIC,dev,proxy queries,615.0
+SciTLDR-AIC,dev,candidate sentences per query,39.2423
+SciTLDR-A,test,papers,618.0
+SciTLDR-A,test,TLDRs per paper,3.1828
+SciTLDR-A,test,words per TLDR,22.4189
+SciTLDR-AIC,test,proxy queries,618.0
+SciTLDR-AIC,test,candidate sentences per query,40.2249
+QASPER,train,papers with evidence questions,822.0
+QASPER,train,questions with paragraph evidence,2097.0
+QASPER,train,candidate paragraphs per question,53.8402
+QASPER,train,share with multi-paragraph evidence,0.3262
+QASPER,dev,papers with evidence questions,276.0
+QASPER,dev,questions with paragraph evidence,888.0
+QASPER,dev,candidate paragraphs per question,46.1408
+QASPER,dev,share with multi-paragraph evidence,0.4527
+QASPER,test,papers with evidence questions,408.0
+QASPER,test,questions with paragraph evidence,1309.0
+QASPER,test,candidate paragraphs per question,47.2162
+QASPER,test,share with multi-paragraph evidence,0.5791
+SciFact,train,claim-evidence pairs,1129.0
+SciFact,train,share supported,0.4978
+SciFact,dev,claim-evidence pairs,128.0
+SciFact,dev,share supported,0.4219
+SciFact,test,claim-evidence pairs,450.0
+SciFact,test,share supported,0.48

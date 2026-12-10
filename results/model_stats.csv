@@ -1,0 +1,13 @@
+model,seed,params,train_time_s,infer_ms_per_item,item
+M1 tiny_no_context,0,1441541,67.7,0.2608,sentence
+M1 tiny_context,0,2495493,70.97,0.3255,sentence
+M1 tiny_no_context,1,1441541,86.06,0.2513,sentence
+M1 tiny_context,1,2495493,77.79,0.2748,sentence
+M1 tiny_no_context,2,1441541,84.71,0.3028,sentence
+M1 tiny_context,2,2495493,137.11,0.3397,sentence
+M2 tiny bi-encoder,0,3062016,88.03,0.9064,candidate sentence (incl. query encoding)
+M2 tiny bi-encoder,1,3062016,332.06,0.4174,candidate sentence (incl. query encoding)
+M2 tiny bi-encoder,2,3062016,90.72,0.3818,candidate sentence (incl. query encoding)
+M4 tiny cross-encoder,0,2203138,954.62,3.5583,claim-evidence pair
+M4 tiny cross-encoder,1,2203266,982.13,3.2674,claim-evidence pair
+M4 tiny cross-encoder,2,2202626,1072.49,3.4547,claim-evidence pair

@@ -1,0 +1,40 @@
+{
+  "items_per_split_after_exclusion": {
+    "csabstruct/dev": 289,
+    "csabstruct/test": 226,
+    "csabstruct/train": 1642,
+    "qasper/dev": 281,
+    "qasper/test": 416,
+    "qasper/train": 885,
+    "scifact/dev": 78,
+    "scifact/test": 300,
+    "scifact/train": 727,
+    "scitldr/dev": 1845,
+    "scitldr/test": 1854,
+    "scitldr/train": 5956
+  },
+  "leaking_keys_before_exclusion": 49,
+  "leaks_by_split_pair": {
+    "csabstruct/test & csabstruct/train": 26,
+    "scitldr/test & scitldr/train": 5,
+    "scitldr/dev & scitldr/train": 3,
+    "qasper/test & scitldr/train": 2,
+    "qasper/train & scitldr/test": 3,
+    "csabstruct/dev & csabstruct/test": 6,
+    "scitldr/dev & scitldr/test": 1,
+    "scifact/dev & scifact/train": 1,
+    "scifact/test & scifact/train": 2
+  },
+  "items_dropped_from_train_dev": {
+    "csabstruct/dev": 6,
+    "csabstruct/train": 26,
+    "qasper/train": 3,
+    "scifact/dev": 1,
+    "scifact/train": 3,
+    "scitldr/dev": 12,
+    "scitldr/train": 20
+  },
+  "leaks_remaining": 0,
+  "remaining_examples": {},
+  "missing": []
+}

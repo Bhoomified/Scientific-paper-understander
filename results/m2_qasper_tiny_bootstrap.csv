@@ -1,0 +1,2 @@
+comparison,lambda,mean_diff,ci_low,ci_high,p_one_sided
+Recall@10(dense+role_prior) - Recall@10(dense),2.0,0.004195590081762733,-0.0005303602157116285,0.009048611180009193,0.0425

@@ -1,0 +1,154 @@
+{
+  "tldr": "The temperature term is used to convert the agreement a ij to a probability distribution p ij in Eq. 1 in the main paper.",
+  "tldr_verified": true,
+  "tldr_score": 0.7461851835250854,
+  "fields": {
+    "objective": [
+      {
+        "text": "The results here don't show significant difference against the model trained with only one objective.",
+        "cites": [
+          "P31"
+        ],
+        "verified": true,
+        "score": 0.902163028717041,
+        "status": "supported",
+        "original_text": null,
+        "field": "objective"
+      }
+    ],
+    "method": [
+      {
+        "text": "All weights in the model are initialised using the method proposed in BID23 , and all gates in the bi-GRU are initialised to 1, and all biases in the single-layer neural network are zeroed before training.",
+        "cites": [
+          "P28"
+        ],
+        "verified": true,
+        "score": 0.6260384321212769,
+        "status": "supported",
+        "original_text": null,
+        "field": "method"
+      }
+    ],
+    "setup": [
+      {
+        "text": "Compared with the ensemble of two multi-view models, each with two encoding functions of the same type, our multi-view framework with f and g provides slightly better results on unsupervised tasks, and similar results on supervised evaluation tasks, while our model has much higher training efficiency.",
+        "cites": [
+          "P24"
+        ],
+        "verified": true,
+        "score": 0.7282794117927551,
+        "status": "supported",
+        "original_text": null,
+        "field": "setup"
+      }
+    ],
+    "results": [
+      {
+        "text": "Compared with the ensemble of two single-view models, each with only one encoding function, the matching between f and g in our multi-view model produces better results.",
+        "cites": [
+          "P24"
+        ],
+        "verified": true,
+        "score": 0.7697369456291199,
+        "status": "supported",
+        "original_text": null,
+        "field": "results"
+      }
+    ],
+    "claims": [
+      {
+        "text": "Minimising the disagreement among multiple views helps the model to learn rich feature representations of the data and, also after learning, the ensemble of the feature vectors from multiple views can provide an even stronger generalisation ability.",
+        "cites": [
+          "P2"
+        ],
+        "verified": true,
+        "score": 0.8141487836837769,
+        "status": "supported",
+        "original_text": null,
+        "field": "claims"
+      }
+    ],
+    "stated_limitations": [
+      {
+        "text": "After learning, we set W = U , then the inverse of the decoder h becomes the encoder g. Compared to prior work with generative objective, our framework reuses the decoding function rather than ignoring it for building sentence representations after learning, thus information encoded in the decoder is also utilised.",
+        "cites": [
+          "P11"
+        ],
+        "verified": true,
+        "score": 0.7855961918830872,
+        "status": "supported",
+        "original_text": null,
+        "field": "stated_limitations"
+      }
+    ]
+  },
+  "withheld": [],
+  "meta": {
+    "components": {
+      "roles": "M1",
+      "retriever": "dense+prior",
+      "generator": "extractive baseline (copies top M2 sentence per field)",
+      "generator_backend": "extractive",
+      "verifier": "m4"
+    },
+    "notes": [
+      "no generative backend configured: showing the extractive baseline"
+    ],
+    "n_paragraphs": 31,
+    "evidence": {
+      "tldr": [
+        "P29",
+        "P4",
+        "P28",
+        "P9"
+      ],
+      "objective": [
+        "P4",
+        "P17",
+        "P28",
+        "P31"
+      ],
+      "method": [
+        "P28",
+        "P18",
+        "P24",
+        "P20"
+      ],
+      "setup": [
+        "P21",
+        "P20",
+        "P22",
+        "P24"
+      ],
+      "results": [
+        "P24",
+        "P17",
+        "P31",
+        "P21"
+      ],
+      "claims": [
+        "P11",
+        "P2",
+        "P29",
+        "P9"
+      ],
+      "stated_limitations": [
+        "P11",
+        "P17",
+        "P8",
+        "P21"
+      ]
+    },
+    "latency_ms": {
+      "parse": 24.64,
+      "roles": 45.38,
+      "retrieve": 29.33,
+      "generate": 47.57,
+      "verify": 41.22,
+      "total": 188.2
+    },
+    "generation_attempts": 1,
+    "invalid_cites": 0,
+    "rewrites": 0
+  }
+}

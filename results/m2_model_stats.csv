@@ -1,0 +1,4 @@
+model,seed,params,train_time_s,infer_ms_per_item,item
+M2 tiny bi-encoder,0,3062016,88.03,0.9064,candidate sentence (incl. query encoding)
+M2 tiny bi-encoder,1,3062016,332.06,0.4174,candidate sentence (incl. query encoding)
+M2 tiny bi-encoder,2,3062016,90.72,0.3818,candidate sentence (incl. query encoding)

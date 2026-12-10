@@ -1,0 +1,154 @@
+{
+  "tldr": "The autoencoder enables us to The mPFC and BLA sub-systems in FearNet. mPFC is responsible for the long-term storage of remote memories.",
+  "tldr_verified": true,
+  "tldr_score": 0.7881324887275696,
+  "fields": {
+    "objective": [
+      {
+        "text": "The loss function for mPFC is DISPLAYFORM2 where L class is the supervised classification loss and L recon is the unsupervised reconstruction loss, as illustrated in FIG1 .",
+        "cites": [
+          "P22"
+        ],
+        "verified": true,
+        "score": 0.8604534268379211,
+        "status": "supported",
+        "original_text": null,
+        "field": "objective"
+      }
+    ],
+    "method": [
+      {
+        "text": "During pre-defined intervals, the buffer is used to train the model.",
+        "cites": [
+          "P15"
+        ],
+        "verified": true,
+        "score": 0.8873612284660339,
+        "status": "supported",
+        "original_text": null,
+        "field": "method"
+      }
+    ],
+    "setup": [
+      {
+        "text": "A major application for incremental learning includes real-time operation on-board embedded platforms that have limited computing power, storage, and memory, e.g., smart toys, smartphone applications, and robots.",
+        "cites": [
+          "P3"
+        ],
+        "verified": true,
+        "score": 0.759470522403717,
+        "status": "supported",
+        "original_text": null,
+        "field": "setup"
+      }
+    ],
+    "results": [
+      {
+        "text": "We use the output after the mean pooling layer and normalize the features to unit length.",
+        "cites": [
+          "P30"
+        ],
+        "verified": true,
+        "score": 0.8358476758003235,
+        "status": "supported",
+        "original_text": null,
+        "field": "results"
+      }
+    ],
+    "claims": [
+      {
+        "text": "For AudioSet, we use the audio CNN embeddings produced by pre-training the model on the YouTube-8M dataset BID1 .",
+        "cites": [
+          "P30"
+        ],
+        "verified": true,
+        "score": 0.6341665387153625,
+        "status": "supported",
+        "original_text": null,
+        "field": "claims"
+      }
+    ],
+    "stated_limitations": [
+      {
+        "text": "In BID34 , this was done by creating random input vectors, having the network assign them a label, and then mixing them into the new training data.",
+        "cites": [
+          "P10"
+        ],
+        "verified": true,
+        "score": 0.8020924925804138,
+        "status": "supported",
+        "original_text": null,
+        "field": "stated_limitations"
+      }
+    ]
+  },
+  "withheld": [],
+  "meta": {
+    "components": {
+      "roles": "M1",
+      "retriever": "dense+prior",
+      "generator": "extractive baseline (copies top M2 sentence per field)",
+      "generator_backend": "extractive",
+      "verifier": "m4"
+    },
+    "notes": [
+      "no generative backend configured: showing the extractive baseline"
+    ],
+    "n_paragraphs": 31,
+    "evidence": {
+      "tldr": [
+        "P21",
+        "P7",
+        "P8",
+        "P23"
+      ],
+      "objective": [
+        "P22",
+        "P30",
+        "P5",
+        "P17"
+      ],
+      "method": [
+        "P21",
+        "P15",
+        "P10",
+        "P8"
+      ],
+      "setup": [
+        "P1",
+        "P24",
+        "P3",
+        "P23"
+      ],
+      "results": [
+        "P8",
+        "P9",
+        "P30",
+        "P7"
+      ],
+      "claims": [
+        "P3",
+        "P6",
+        "P30",
+        "P17"
+      ],
+      "stated_limitations": [
+        "P8",
+        "P10",
+        "P3",
+        "P27"
+      ]
+    },
+    "latency_ms": {
+      "parse": 34.78,
+      "roles": 55.08,
+      "retrieve": 28.35,
+      "generate": 58.4,
+      "verify": 41.44,
+      "total": 218.14
+    },
+    "generation_attempts": 1,
+    "invalid_cites": 0,
+    "rewrites": 0
+  }
+}
