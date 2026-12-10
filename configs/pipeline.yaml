@@ -1,0 +1,42 @@
+# End-to-end PaperTrace pipeline. Every component can be swapped for its baseline
+# (the Streamlit sidebar and the API's /card options map onto these keys).
+parser:
+  grobid_url: null          # or set PAPERTRACE_GROBID_URL
+  min_chars: 40
+  max_words: 220
+roles:
+  enabled: true
+  checkpoint: checkpoints/m1_tiny
+retriever:
+  backend: dense            # dense (M2) | bm25 | tfidf
+  checkpoint: checkpoints/m2_tiny
+  role_prior: true
+  role_prior_path: checkpoints/m2_tiny/role_prior.json   # written by `python -m papertrace.retrieval.fit_prior` (stores the dev-tuned lambda)
+  lambda: 0.5               # overridden by the dev-tuned value stored in role_prior.json
+  tau: 0.05
+  k: 4
+generator:
+  active: auto              # auto | fine_tuned | zero_shot | extractive
+  variants:
+    auto:
+      backend: auto         # OpenAI-compatible server if PAPERTRACE_LLM_* is set and reachable, else extractive
+    fine_tuned:
+      backend: hf
+      hf:
+        model_name: Qwen/Qwen3-4B
+        adapter_path: checkpoints/m3_qlora/adapter
+        load_in_4bit: true
+    zero_shot:
+      backend: openai_compat  # e.g. Ollama: PAPERTRACE_LLM_BASE_URL=http://localhost:11434/v1 PAPERTRACE_LLM_MODEL=qwen3:4b
+      openai_compat:
+        extra_body: {}
+    extractive:
+      backend: extractive
+verifier:
+  backend: m4               # m4 | lexical | off
+  checkpoint: checkpoints/m4_tiny
+  lexical_threshold_path: checkpoints/m4_tiny/lexical_threshold.json
+rewrite:
+  enabled: true
+generation_attempts: 2
+fields: [objective, method, setup, results, claims, stated_limitations]

@@ -1,0 +1,21 @@
+# M4 claim verifier, GPU full mode: DeBERTa-v3-base on SciFact + CS synthetic errors.
+# SciFact's official test claims are unlabelled: official train claims are split by id into train
+# (id % 10 != 0) and dev (id % 10 == 0); the official dev split is held out as test.
+_base: m4_tiny.yaml
+mode: full
+output_dir: checkpoints/m4_full
+data:
+  sources: [scifact, scitldr]
+  scifact:
+    train: data/raw/scifact/data/claims_train.jsonl
+    dev: data/raw/scifact/data/claims_train.jsonl
+    test: data/raw/scifact/data/claims_dev.jsonl
+    corpus: data/raw/scifact/data/corpus.jsonl
+model:
+  pretrained: microsoft/deberta-v3-base
+  max_length: 512
+train:
+  epochs: 3
+  batch_size: 16
+  lr: 2.0e-5
+  patience: 3

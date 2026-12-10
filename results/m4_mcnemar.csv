@@ -1,0 +1,4 @@
+seed,comparison,b,c,statistic,p_value,exact
+0,"tiny_cross_encoder vs tfidf_pair_lr (McNemar, test)",147,268,34.69879518072289,3.848697040314007e-09,False
+1,"tiny_cross_encoder vs tfidf_pair_lr (McNemar, test)",134,271,45.669135802469135,1.4001157807391566e-11,False
+2,"tiny_cross_encoder vs tfidf_pair_lr (McNemar, test)",143,259,32.898009950248756,9.712263730231285e-09,False

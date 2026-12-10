@@ -1,0 +1,38 @@
+{
+  "train": {
+    "n": 6141,
+    "positives": 1982,
+    "by_type": {
+      "none": 1982,
+      "negation": 1126,
+      "unrelated": 1982,
+      "entity": 659,
+      "number": 82,
+      "comparative": 310
+    }
+  },
+  "dev": {
+    "n": 2386,
+    "positives": 1137,
+    "by_type": {
+      "none": 1137,
+      "comparative": 98,
+      "unrelated": 615,
+      "negation": 333,
+      "entity": 174,
+      "number": 29
+    }
+  },
+  "test": {
+    "n": 2515,
+    "positives": 1236,
+    "by_type": {
+      "none": 1236,
+      "entity": 189,
+      "negation": 338,
+      "unrelated": 618,
+      "comparative": 106,
+      "number": 28
+    }
+  }
+}

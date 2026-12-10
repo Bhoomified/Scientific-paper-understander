@@ -1,0 +1,154 @@
+{
+  "tldr": "This gives a list of object positions, and we associate object features with these by convolving the mask with the feature tensor, and use the value of the local maxima for the presence value of each object.",
+  "tldr_verified": true,
+  "tldr_score": 0.852071225643158,
+  "fields": {
+    "objective": [],
+    "method": [
+      {
+        "text": "Learning to play Seaquest from objects (from left to right, images are: inputs, decoded, mask, objects, and Q-values).",
+        "cites": [
+          "P27"
+        ],
+        "verified": true,
+        "score": 0.7997723817825317,
+        "status": "supported",
+        "original_text": null,
+        "field": "method"
+      }
+    ],
+    "setup": [
+      {
+        "text": "Let ·, ·, · be the input stream sizes, and let a, b, c be the output stream sizes (for all except the first and last layer, · = a, · = b, and · = c).",
+        "cites": [
+          "P36"
+        ],
+        "verified": true,
+        "score": 0.7273123860359192,
+        "status": "supported",
+        "original_text": null,
+        "field": "setup"
+      }
+    ],
+    "results": [
+      {
+        "text": "We do this by drawing each object using a stack of transpose convolutional layers (Zeiler et al. (2010) ) with the object features as inputs, and composing these with a learnt static background, positioned using the object position and gated using the presence values.",
+        "cites": [
+          "P30"
+        ],
+        "verified": true,
+        "score": 0.7264481782913208,
+        "status": "supported",
+        "original_text": null,
+        "field": "results"
+      }
+    ],
+    "claims": [
+      {
+        "text": "However, we could give a learnable bias to the edge weights, and interpret the edge weights as log probabilities and use ideas from the concrete distribution to allow the network to learn how to match objects.",
+        "cites": [
+          "P22"
+        ],
+        "verified": true,
+        "score": 0.770909309387207,
+        "status": "supported",
+        "original_text": null,
+        "field": "claims"
+      }
+    ],
+    "stated_limitations": [
+      {
+        "text": "Humans are able to parse the world as a collection of objects, that are discrete, persistent, and can be interacted with.",
+        "cites": [
+          "P2"
+        ],
+        "verified": true,
+        "score": 0.6406130790710449,
+        "status": "supported",
+        "original_text": null,
+        "field": "stated_limitations"
+      }
+    ]
+  },
+  "withheld": [
+    {
+      "text": "Objects with small presence value do not have much effect on the output, and it is computationally wasteful to retain them.",
+      "cites": [
+        "P17"
+      ],
+      "verified": false,
+      "score": 0.16042371094226837,
+      "status": "withheld",
+      "original_text": null,
+      "field": "objective"
+    }
+  ],
+  "meta": {
+    "components": {
+      "roles": "M1",
+      "retriever": "dense+prior",
+      "generator": "extractive baseline (copies top M2 sentence per field)",
+      "generator_backend": "extractive",
+      "verifier": "m4"
+    },
+    "notes": [
+      "no generative backend configured: showing the extractive baseline"
+    ],
+    "n_paragraphs": 37,
+    "evidence": {
+      "tldr": [
+        "P10",
+        "P24",
+        "P17",
+        "P35"
+      ],
+      "objective": [
+        "P17",
+        "P24",
+        "P34",
+        "P29"
+      ],
+      "method": [
+        "P27",
+        "P36",
+        "P11",
+        "P6"
+      ],
+      "setup": [
+        "P36",
+        "P19",
+        "P4",
+        "P3"
+      ],
+      "results": [
+        "P30",
+        "P34",
+        "P17",
+        "P25"
+      ],
+      "claims": [
+        "P22",
+        "P25",
+        "P30",
+        "P11"
+      ],
+      "stated_limitations": [
+        "P22",
+        "P14",
+        "P2",
+        "P30"
+      ]
+    },
+    "latency_ms": {
+      "parse": 26.15,
+      "roles": 70.09,
+      "retrieve": 38.13,
+      "generate": 53.77,
+      "verify": 52.53,
+      "total": 240.76
+    },
+    "generation_attempts": 1,
+    "invalid_cites": 0,
+    "rewrites": 0
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "source": "arXiv unreachable from this environment; synthetic PDFs used",
+  "components": {
+    "roles": "M1",
+    "retriever": "dense+prior",
+    "generator": "extractive baseline (copies top M2 sentence per field)",
+    "generator_backend": "extractive",
+    "verifier": "m4"
+  },
+  "notes": [
+    "no generative backend configured: showing the extractive baseline"
+  ]
+}

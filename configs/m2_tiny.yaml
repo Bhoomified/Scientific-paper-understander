@@ -1,0 +1,31 @@
+# M2 dense retriever, CPU tiny mode. Offline proxy task on SciTLDR-AIC:
+# query = gold TLDR, positive = oracle sentence, candidates = the paper's other sentences.
+task: retrieval
+mode: tiny
+seed: 0
+output_dir: checkpoints/m2_tiny
+data:
+  source: scitldr
+  train: data/raw/scitldr/AIC/train.jsonl
+  dev: data/raw/scitldr/AIC/dev.jsonl
+  test: data/raw/scitldr/AIC/test.jsonl
+model:
+  embed_dim: 128
+  encoder_hidden: 128
+  dropout: 0.1
+  max_tokens: 64
+  min_freq: 2
+  max_vocab: 30000
+train:
+  epochs: 12
+  batch_size: 32
+  lr: 2.0e-3
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  tau: 0.05
+  hard_negatives: true
+  patience: 2
+  grad_clip: 1.0
+role_prior:
+  alpha: 1.0
+  lambdas: [0.0, 0.1, 0.25, 0.5, 1.0, 2.0, 4.0]   # tuned on dev only

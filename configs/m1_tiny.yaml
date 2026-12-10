@@ -1,0 +1,27 @@
+# M1 rhetorical-role classifier, CPU tiny mode (randomly initialised, word-level vocabulary).
+task: roles
+mode: tiny
+seed: 0
+output_dir: checkpoints/m1_tiny
+data:
+  train: data/raw/csabstruct/train.jsonl
+  dev: data/raw/csabstruct/dev.jsonl
+  test: data/raw/csabstruct/test.jsonl
+model:
+  use_context: true
+  embed_dim: 128
+  encoder_hidden: 128     # per direction
+  context_hidden: 256     # per direction
+  dropout: 0.1
+  max_sentence_tokens: 64
+  min_freq: 2
+  max_vocab: 20000
+train:
+  epochs: 15
+  batch_size: 16          # abstracts per batch
+  lr_encoder: 2.0e-3      # randomly initialised encoder needs a larger rate than fine-tuning
+  lr_head: 2.0e-3
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  patience: 2
+  grad_clip: 1.0

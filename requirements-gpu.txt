@@ -1,0 +1,8 @@
+# Additional requirements for `full` mode (Colab / Kaggle T4)
+-r requirements.txt
+peft>=0.11
+bitsandbytes>=0.43
+accelerate>=0.30
+datasets>=2.19
+sentencepiece>=0.2
+protobuf>=4.25
