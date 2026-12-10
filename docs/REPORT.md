@@ -194,7 +194,15 @@ Training: paged AdamW 8-bit, learning rate 2e-4 with cosine decay and 3% warmup,
 
 ### 9.4 M4: cross-encoder verifier *(Owner: Sneha)*
 
-*(Chapter owner: Sneha. Written in a following commit.)*
+Input `[CLS] claim [SEP] evidence [SEP]` (max 512 tokens full, 256 tiny). Full: DeBERTa-v3-base, first-token state,
+Linear(768→2). Tiny: word + position + segment + exact-match embeddings, 2 pre-norm Transformer layers
+($d=128$, 4 heads, FFN 256), [CLS] state, Linear(128→2). The exact-match embedding marks tokens present in the
+other segment. Loss: cross-entropy with label smoothing $\epsilon = 0.1$,
+
+$$ \mathcal{L}_{M4} = -\sum_{k \in \{0,1\}} \big((1-\epsilon)\,\mathbb{1}[k=y] + \tfrac{\epsilon}{2}\big) \log \text{softmax}(\mathbf{z})_k $$
+
+and the decision threshold $\delta = \arg\max_t \text{BalAcc}_{\text{dev}}(t)$. For several citations,
+$v = \max\big(v(c, \text{concat}(C)), \max_{p \in C} v(c, p)\big)$.
 
 ## 10. Datasets
 
@@ -265,7 +273,24 @@ overrides. 100+ unit and integration tests run offline on CPU ([TESTING.md](TEST
 
 ### 12.1 Demo application *(Owner: Sneha)*
 
-*(Chapter owner: Sneha. Written in a following commit.)*
+The demo runs the real pipeline with the trained checkpoints in `checkpoints/`. It never shows stored or hard-coded
+outputs. It has two front ends over one orchestrator:
+
+* **FastAPI** (`src/papertrace/api/main.py`): `POST /papers` uploads a PDF and returns paragraphs with role
+  distributions (413 above the size limit, 415 for a non-PDF, 422 when nothing can be parsed). `POST /card` takes
+  a paper id and component choices and returns a card. `POST /ask` returns a cited, verified answer to a question.
+  `GET /health` reports which components can be loaded. A missing checkpoint gives 503 with the command that
+  creates it.
+* **Streamlit** (`app/streamlit_app.py`): upload a PDF or pick the bundled sample. The page shows the TLDR and the
+  card. Each claim has a badge (verified, rewritten, unverified), the verifier score and its paragraph ids. An
+  *Evidence* button highlights the cited paragraphs in the paper text, and each paragraph is tinted by its M1 role.
+  Withheld claims are listed in grey under "Could not verify". Sidebar toggles switch the generator (fine-tuned,
+  zero-shot, extractive baseline, auto), the retriever (M2 or BM25), the role prior and the verifier (M4, lexical
+  or off). These are the same switches as the API and `configs/pipeline.yaml`. An *Evaluation* tab renders the
+  tables and figures in `results/`. If no generative backend is configured, the extractive baseline runs and the
+  page says so. Setting `PAPERTRACE_API_URL` makes the app call the API instead of loading models itself.
+
+How to run it, including with Ollama or the LoRA adapter, is in [DEMO.md](DEMO.md).
 
 ## 13. Training and validation
 
@@ -277,7 +302,14 @@ overrides. 100+ unit and integration tests run offline on CPU ([TESTING.md](TEST
 
 ## 15. Baselines
 
-*(Chapter owner: Sneha. Written in a following commit.)*
+*(Owner: Sneha)*
+
+| Component | Baselines | Why |
+|---|---|---|
+| M1 | majority class; TF-IDF (1-2 grams) + logistic regression per sentence; tiny M1 without the context BiLSTM | floor; strong lexical model without context; isolates the effect of context |
+| M2 | BM25 (Okapi); TF-IDF cosine; untuned (randomly initialised) encoder with the same vocabulary | lexical retrieval is strong on short in-paper candidate sets; the untuned encoder shows what training adds |
+| M3 | lead-1 sentence; extractive via M2 (top M2 sentence for the TLDR query) | standard extractive references for SciTLDR |
+| M4 | lexical overlap (fraction of claim content words in the evidence) with a dev-calibrated threshold; TF-IDF pair features (product, absolute difference, cosine, overlap, unmatched numbers, negation mismatch) + logistic regression; MiniCheck and MNLI-only DeBERTa-v3 (full, planned) | lexical signals catch unrelated evidence but not negation or swapped names; MNLI-only tests the SciFact domain-transfer claim |
 
 ## 16. Results (executed runs only)
 
@@ -338,7 +370,15 @@ overrides. 100+ unit and integration tests run offline on CPU ([TESTING.md](TEST
 
 ## 20. Future scope
 
-*(Chapter owner: Sneha. Written in a following commit.)*
+*(Owner: Sneha)*
+
+1. Run the planned GPU table (notebook `notebooks/colab_full_training.ipynb`), then E0/E1/E2 on the 32-paper set
+   annotated by the four members (8 each, double-annotated subset for Cohen's kappa).
+2. Train M4 on real rejected generations (hard negatives from M3 itself) instead of synthetic edits only.
+3. Atomic-claim decomposition before verification (FActScore-style) for long claims.
+4. Table and figure understanding, and equations, in the parser.
+5. Calibrated per-field thresholds and an uncertainty display instead of a binary badge.
+6. User study on whether verified cards change reading accuracy and trust.
 
 ## 21. Conclusion
 
