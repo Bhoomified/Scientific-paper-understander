@@ -33,3 +33,52 @@ jobs:
           python scripts/make_figures.py
           git diff --exit-code -- README.md docs/REPORT.md results/tables || {
             echo "::error::Tables are out of date: run 'make figures' and commit the result."; exit 1; }
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install CPU-only PyTorch and the package (the end-to-end test runs the real API)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+          pip install -e .
+      - name: Install web packages
+        working-directory: web
+        run: npm ci
+      - name: Lint and type-check
+        working-directory: web
+        run: npm run lint
+      - name: Unit tests (Vitest)
+        working-directory: web
+        run: npm run test
+      - name: Build
+        working-directory: web
+        run: npm run build
+      - name: Install Chromium for Playwright
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end smoke test (no checkpoints, extractive baseline, BM25, lexical verifier)
+        working-directory: web
+        env:
+          PYTHON: python
+          PAPERTRACE_OFFLINE: "1"
+          HF_HUB_OFFLINE: "1"
+        run: npm run e2e
+      - name: Keep the Playwright report when the test fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: web/playwright-report
+          retention-days: 7
