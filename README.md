@@ -4,8 +4,9 @@
 Deep Learning course project (Vaishnavi, Bhoomi, Srinidhi, Sneha).
 
 Students increasingly read papers through AI-generated summaries but cannot tell which generated statements the
-paper actually supports. PaperTrace turns a computer-science paper (PDF) into an explanation card: a one-sentence
-TLDR plus `objective`, `method`, `setup`, `results`, `claims` and `stated_limitations`. A generative model (M3)
+paper actually supports. PaperTrace turns a computer-science paper (PDF) into an explanation card (a one-sentence
+TLDR plus `objective`, `method`, `setup`, `results`, `claims` and `stated_limitations`) and three explanation
+levels (below). A generative model (M3)
 writes every sentence. Each claim cites paragraph ids, and a science-domain verifier (M4) checks it against the
 cited text before it is shown. A rejected claim is rewritten once with feedback. If it still fails, it is withheld
 and listed as "could not verify". A rhetorical-role classifier (M1) and a dense retriever with a role prior (M2)
@@ -27,25 +28,70 @@ flowchart LR
 More diagrams (data flow, training workflow, interfaces): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 Full report: [docs/REPORT.md](docs/REPORT.md).
 
+## Explanation levels and the web app
+
+Version 2 explains a paper at three levels, switchable instantly in the web app:
+
+* **Quick summary:** TLDR, five key points, key numbers (each number must occur in the paragraph it cites, checked
+  in code) and who should read the paper.
+* **Deep explanation:** problem, idea, method, experiments, results and limitations in plain language, an analogy
+  per hard idea and a glossary.
+* **Visual:** a paper map coloured by M1 role, a method flowchart, a results chart, a concept map and a claim-trust
+  overview.
+
+Every factual statement cites paragraphs and goes through M4 (verified, rewritten once, or withheld). Analogies are
+labelled "Teaching aid, not from the paper" and must point at a verified statement. A reader profile (beginner,
+undergraduate, researcher; topics already known; preferred style) changes how the text is written. The extractive
+baseline writes only the quick summary; the deep and visual levels need a language model, for example Qwen3-4B
+through Ollama. Without one, those levels show setup instructions instead of text.
+
+The screenshots below are from the running app with the tiny CPU checkpoints, the extractive baseline generator,
+M2 with the role prior and the M4 verifier, on the CC BY 4.0 QASPER paper (arXiv:2105.03011). No language model was
+available where they were taken, so the deep and visual levels show their setup panel.
+
+| Upload | Quick summary, citation highlighted in the PDF |
+|---|---|
+| ![landing page](docs/img/v2_landing.png) | ![quick summary](docs/img/v2_summary.png) |
+| **Visual: paper map and claim trust** | **Compare: M4 vs lexical verifier with BM25** |
+| ![visual level](docs/img/v2_visual.png) | ![compare mode](docs/img/v2_compare.png) |
+| **Settings** | **Evaluation dashboard (from `results/`)** |
+| ![settings drawer](docs/img/v2_settings.png) | ![evaluation page](docs/img/v2_evaluation.png) |
+
 ## Quick start
 
+Python 3.11+ and Node.js 20.19+ are needed.
+
 ```bash
-make setup data test app
+make setup
 ```
+
+```bash
+make demo
+```
+
+`make demo` (also `make app`) downloads the datasets if they are missing, trains the tiny M1, M2 and M4 checkpoints if
+they are missing, fetches the sample papers, builds the web app and serves it with the API on
+http://127.0.0.1:8000. For deep and visual explanations, install [Ollama](https://ollama.com) and run:
+
+```bash
+ollama pull qwen3:4b
+```
+
+Then choose `qwen3:4b` under **Settings → Generator**. [docs/DEMO.md](docs/DEMO.md) has a five-minute demo script.
+
+Other targets:
 
 * `make setup`: installs the CPU requirements and the package (`pip install -e .`). GPU extras are in
   `requirements-gpu.txt`.
 * `make data`: downloads CSAbstruct, SciTLDR, QASPER and SciFact into `data/raw/`, verifies every URL, and writes
   the leakage exclusion list. See [data/README.md](data/README.md).
-* `make test`: runs the offline CPU test suite. [docs/TESTING.md](docs/TESTING.md) has the last run.
+* `make test` and `make lint`: the offline CPU test suite and ruff. [docs/TESTING.md](docs/TESTING.md) has the last
+  run.
+* `make web-test`, `make web-lint`, `make e2e`: Vitest, ESLint with the type check, and the Playwright smoke test.
 * `make train-tiny`: trains M1, M2 and M4 in tiny mode, fits the role prior and calibrates thresholds.
-* `make demo` (or `make app`): fetches what is missing, trains the tiny models if needed, builds the web app and
-  serves it with the API on http://127.0.0.1:8000. `make api` starts only the FastAPI service.
+* `make api` and `make web-dev`: the API alone, and the Vite dev server (port 5173) that forwards `/api` to it.
 * `make experiments-tiny figures`: reruns every executed experiment and regenerates the tables and figures.
   `SUBSET=50 SEEDS=0` gives a quick run.
-
-Without a configured LLM, the demo uses the labelled **extractive baseline** generator and says so on screen. To
-use Qwen3-4B through Ollama or the trained LoRA adapter, see [docs/DEMO.md](docs/DEMO.md).
 
 ## Results (executed in this PR, CPU, tiny models)
 
@@ -161,7 +207,8 @@ build session, so none of them has results. All the code exists, and
 src/papertrace/   common/ parsing/ roles/ (M1) retrieval/ (M2) generation/ (M3) verification/ (M4) pipeline/ api/
 web/              React + Vite + TypeScript web app (served by FastAPI after `make web-build`)
 samples/          CC BY sample papers and their manifest
-scripts/          download_data, check_leakage, dataset_stats, run_experiments, make_figures, build_silver
+scripts/          download_data, download_samples, demo_setup, check_leakage, dataset_stats, run_experiments,
+                  make_figures, build_silver
 experiments/      one script per results table, plus the planned GPU evaluations
 configs/          tiny and full configs per model, pipeline.yaml, pipeline_full.yaml
 notebooks/        colab_full_training.ipynb
@@ -189,3 +236,7 @@ Code: MIT ([LICENSE](LICENSE)). Datasets are not redistributed. Each one keeps i
 [data/README.md](data/README.md), which says "check the original repository" wherever we could not confirm a
 licence. Model weights (SciBERT, BGE-small, DeBERTa-v3, Qwen3-4B) are downloaded from their publishers under their
 own licences.
+
+The sample papers in `samples/` are CC BY 4.0 papers by their authors, unchanged; the screenshots in `docs/img/`
+show one of them (see [samples/README.md](samples/README.md)). The web app's npm packages keep their own licences
+(`web/package-lock.json` lists them).

@@ -40,10 +40,10 @@ Files that did not fit the specification's table were assigned to the closest ar
 
 | Member | Uses from others | Others use from them |
 |---|---|---|
-| Vaishnavi (M3, pipeline, API) | parsed paragraphs (Bhoomi); `RolePredictor` (Bhoomi); `Retriever` (Srinidhi); `Verifier` and baselines (Sneha); `io`/`logging` (Sneha) | `Paragraph`/`Claim`/`Card` schema and `load_config` are used by every module; the app calls `pipeline.explain`/`ask` (Sneha); `e2e_eval.py` runs the pipeline (Srinidhi) |
+| Vaishnavi (M3, pipeline, API) | parsed paragraphs (Bhoomi); `RolePredictor` (Bhoomi); `Retriever` (Srinidhi); `Verifier` and baselines (Sneha); `io`/`logging` (Sneha) | `Paragraph`/`Claim`/`Card` schema and `load_config` are used by every module; the API serves the web app (Sneha); `e2e_eval.py` runs the pipeline (Srinidhi) |
 | Bhoomi (M1, parsing, data) | `schema` and `config` (Vaishnavi); `metrics` for macro-F1 (Srinidhi); `seed`/`io` (Sneha); leakage keys (Srinidhi) | M1 role distributions feed the role prior (Srinidhi) and the app's role colours (Sneha); `text.py`/`vocab.py` are used by M2 and M4 tiny models; downloaded data feeds every experiment |
 | Srinidhi (M2, experiments, figures) | M1 predictions for the role prior (Bhoomi); tokenizers (Bhoomi); M4 training and reports (Sneha); pipeline (Vaishnavi) | `Retriever` is used by the pipeline and the extractive generator (Vaishnavi); `metrics`/`stats` by every training loop; leakage exclusions by every loader; results tables are shown in the app (Sneha) |
-| Sneha (M4, app, CI) | synthetic errors use `text.py` (Bhoomi); `metrics` and `calibrate` thresholds (Srinidhi); pipeline (Vaishnavi) | `Verifier` gates every claim in the pipeline (Vaishnavi) and filters silver cards (`build_silver.py`); `seed`/`io`/`logging` are used everywhere; CI checks every PR |
+| Sneha (M4, web app, CI) | synthetic errors use `text.py` (Bhoomi); `metrics` and `calibrate` thresholds (Srinidhi); pipeline (Vaishnavi) | `Verifier` gates every claim in the pipeline (Vaishnavi) and filters silver cards (`build_silver.py`); `seed`/`io`/`logging` are used everywhere; CI checks every PR |
 
 ## Follow-up tasks after this PR (each member, in their own commits)
 
@@ -64,6 +64,41 @@ Per member:
 | Bhoomi | §1: SciBERT M1, 3 seeds, with and without the context BiLSTM | compare per-class errors with the tiny-model error analysis; measure role transfer from abstracts to full-paper paragraphs on the annotated papers |
 | Srinidhi | §2: BGE-small M2 on QASPER, `fit_prior` on QASPER dev | test H2 with `m2_qasper_eval.py --name full`; add the full-mode tables to `make_figures.py` |
 | Sneha | §3: DeBERTa-v3 M4 on SciFact + synthetic errors, MNLI-only baseline, MiniCheck | test H3 with `m4_compare.py` (including `--test-jsonl` with the annotated generated claims); filter all-caps common words from harvested entity names (error analysis, Section 18) |
+
+## Version 2 (explanation levels and the web app)
+
+Version 2 was built in one session on the branch `feat/ui-v2-explainer-levels`, like v1. Ownership follows the v1
+areas: each new file goes to the member who owns the module it extends. Unlike v1, the v2 commits were not split
+evenly by owner; each member should review their part and continue it in their own commits.
+
+| Member | v2 files | Tests |
+|---|---|---|
+| Vaishnavi (M3, pipeline, API) | `generation/levels.py`, `generation/profile.py`, level support in `generation/backends.py` and `generation/extractive.py`, `pipeline/levels.py`, `pipeline/cache.py`, Ollama choice in `pipeline/orchestrator.py`, `api/main.py`, `api/components.py`, `common/schema.py` (level models) | `tests/generation/test_levels.py`, `tests/pipeline/test_levels.py`, `tests/api/test_api_v2.py` |
+| Bhoomi (M1, parsing, data) | page boxes, title and authors, arXiv stamp and hyphenation fixes in `parsing/`, `samples/`, `scripts/download_samples.py`, role colours and the paper map (`web/src/lib/roles.ts`, `web/src/components/RoleTag.tsx`, `PaperMapStrip.tsx`, `PageHighlights.tsx`, `ParagraphList.tsx`) | `tests/parsing/` additions |
+| Srinidhi (M2, experiments, figures) | `common/results.py`, `api/results.py`, `scripts/make_figures.py` (model names moved to `common/results.py`), the Evaluation page and charts (`web/src/views/Evaluation.tsx`, `ResultsChart.tsx`, `TrustOverview.tsx`) | `/results` tests in `tests/api/test_api_v2.py` |
+| Sneha (M4, web app, CI) | the web app shell and components in `web/` not listed above (landing, workspace, claim badges, settings, profile, ask drawer, compare mode, export, method flow, concept map), `web/e2e/`, `scripts/demo_setup.py`, `Makefile` demo targets, `.github/workflows/ci.yml` web job, removal of the v1 demo page | `web/src/**/*.test.*`, `web/e2e/smoke.spec.ts` |
+
+v2 commits by owner:
+
+* Vaishnavi: `c6e30e6` feat(generation): reader profiles and level prompts and schemas; `c76fc8a`
+  feat(pipeline): verified levels with a result cache; `ce59080` feat(api): streaming /explain and the new
+  endpoints; `b61ad0a` fix(api): explain without M1 when its checkpoint is missing.
+* Bhoomi: `284b9c8` feat(parsing): page boxes, title and authors; `a7087e8` fix(parsing): arXiv stamp and
+  hyphenation; `8035abf` feat(data): CC BY sample papers.
+* Srinidhi: `197f4a9` fix(web): evaluation legends and tables (with the key-number layout); the evaluation page
+  and `/results` are part of `9399c37` and `ce59080`.
+* Sneha: `9399c37` feat(web): the React workspace; `51e3cf0` feat(demo): make demo; `f4c82e6` refactor(app):
+  remove the v1 demo page; `5c089f0` test(web): Playwright smoke test; `f5d5424` ci: web job; `8a48422`
+  fix(web): setup panel title; and the v2 documentation commit.
+
+v2 follow-up tasks:
+
+| Member | Task |
+|---|---|
+| Vaishnavi | Run the deep and visual levels with `qwen3:4b` through Ollama on the three samples and fix prompt or schema problems; then with the fine-tuned adapter. |
+| Bhoomi | Check the page boxes and highlights on two-column papers with figures and tables; extend the parser to table cells so key numbers can cite tables. |
+| Srinidhi | Add per-level supported and withheld rates to `results/` from the runs above and show them on the Evaluation page. |
+| Sneha | Run the five-minute demo script (docs/DEMO.md) on macOS with `make demo`; split `web/src/views/Workspace.tsx` into smaller components; a small user test of the levels and profiles. |
 
 ## Files and their owners
 

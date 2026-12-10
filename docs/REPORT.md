@@ -299,9 +299,57 @@ outputs. It has one service over the orchestrator and one web interface over the
   (M4, lexical or off); these are the same switches as the API and `configs/pipeline.yaml`, and options that
   cannot be loaded are greyed out with the reason. An Evaluation page renders the tables in `results/` through
   `GET /results`, and Export downloads the explanation as Markdown or as JSON with the cited paragraphs. If no
-  generative backend is configured, the extractive baseline runs and the page says so.
+  generative backend is configured, the extractive baseline runs and the page says so. Section 12.2 describes the
+  explanation levels and reader profiles.
 
 How to run it, including with Ollama or the LoRA adapter, is in [DEMO.md](DEMO.md).
+
+### 12.2 Explanation levels and reader profiles *(Owner: Vaishnavi)*
+
+The card answers "what does the paper claim?". Readers asked us for more: a short overview, a slower walk-through
+in plain language, and pictures. Version 2 adds three **explanation levels**, all written by M3 from evidence that
+M2 retrieves with M1's role prior, and all checked by M4:
+
+* **Quick summary**: TLDR, five key points, up to four key numbers (`{value, meaning, cites}`) and one sentence on
+  who should read the paper.
+* **Deep explanation**: six sections (problem, idea, method, experiments, results, limitations), each with plain
+  statements that cite paragraphs, an optional analogy `{text, maps_to}` and a sentence on why it matters, plus a
+  glossary of terms whose definitions cite paragraphs.
+* **Visual**: structured data only, never drawing code. Method steps `{id, label, detail, cites, next}` become a
+  flowchart; numeric results `{metric, method, dataset, value, cites}` become a grouped bar chart; up to 12 concept
+  nodes with `uses / improves / compares with` edges become a concept map. The paper map (paragraphs coloured by
+  M1 role) and the claim-trust counts come from the pipeline, not from M3.
+
+Each level is a separate prompt (`generation/levels.py`) with its own pydantic schema. Decoding reuses the card's
+strict parse, repair and single regeneration. Every factual item (statements, key points, key numbers, glossary
+definitions, method steps and concept edges) goes through the same verify, rewrite-once and withhold loop as a
+card claim. Two further rules are enforced in code (`pipeline/levels.py`):
+
+1. A number is shown only if its string occurs in a paragraph it cites (`68.4` does not match `168.4` or `6.84`).
+   Values that fail are dropped from key numbers and from the results chart; if none pass, the chart says "No
+   numeric results could be verified".
+2. An analogy is not from the paper, so it is never marked verified. It is shown in a separate box labelled
+   "Teaching aid, not from the paper", and only if its `maps_to` concept names a statement of the same section that
+   the verifier accepted (at least 60% of the concept's content words). With the verifier off, analogies are hidden.
+
+The extractive baseline can produce only the quick summary (it copies sentences); the deep and visual levels need
+a generative backend. Without one, the app shows how to install Ollama and run `ollama pull qwen3:4b` instead of
+any text. Results are cached per paper hash, level, profile and components, so switching levels is instant after
+the first run.
+
+A **reader profile** has a level (beginner, undergraduate, researcher), the topics the reader already knows (for
+example CNNs, RNN/LSTM, Transformers, RAG, LoRA) plus free text, and a preferred style (more analogies, more
+technical detail, more visuals). It is stored in the browser and sent with each request. The prompt turns it into
+instructions: vocabulary for the level, no definitions for known topics, definitions for unknown ones the paper
+relies on, and analogies built on what the reader knows. The default preset, "Our course", describes our own
+background: undergraduate CS (AI) students who know Python, CNNs, RNN/LSTM, embeddings, Transformer basics, RAG and
+fine-tuning.
+
+**Status.** The levels and profiles are implemented and tested with stub generators (schema validation, the number
+check, the `maps_to` rule, cache keys and every endpoint), and the quick summary runs with the extractive baseline
+on real papers. They have **not been user-tested**, and the deep and visual levels have not been run with a real
+language model in this repository's build environment, which had none. We make no claim that they improve
+understanding; measuring that (items 6 and 7 of Section 20) is future work.
 
 ## 13. Training and validation
 
@@ -655,6 +703,9 @@ below are our manual categories over those files, not model outputs.
 4. Table and figure understanding, and equations, in the parser.
 5. Calibrated per-field thresholds and an uncertainty display instead of a binary badge.
 6. User study on whether verified cards change reading accuracy and trust.
+7. Evaluate the explanation levels and reader profiles: run the deep and visual levels with Qwen3-4B (zero-shot
+   and fine-tuned), measure the supported-statement and withheld rates per level, and ask readers with different
+   profiles to judge clarity and the usefulness of the analogies.
 
 ## 21. Conclusion
 
