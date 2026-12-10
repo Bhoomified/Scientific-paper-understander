@@ -154,8 +154,8 @@ flowchart LR
     M4 -->|fail twice| Withheld
 ```
 
-`pipeline/orchestrator.py` is the only module that wires models together; the FastAPI service and the Streamlit app
-call it, and each component is selected by `configs/pipeline.yaml`.
+`pipeline/orchestrator.py` is the only module that wires models together; the FastAPI service calls it (the web app
+talks only to the API), and each component is selected by `configs/pipeline.yaml`.
 
 ## 9. Detailed deep-learning architecture
 
@@ -277,27 +277,29 @@ exclusion (`results/leakage_report.json` lists what was removed).
 
 Python package `papertrace` (`src/` layout) with one sub-package per model plus `parsing`, `pipeline`, `api`;
 PyTorch for all models, Hugging Face Transformers/PEFT/bitsandbytes for full mode, scikit-learn and rank-bm25 for
-baselines, FastAPI and Streamlit for serving. Configuration is YAML with inheritance (`_base`) and command-line
+baselines, FastAPI for serving and a React + TypeScript web app as the interface. Configuration is YAML with inheritance (`_base`) and command-line
 overrides. 100+ unit and integration tests run offline on CPU ([TESTING.md](TESTING.md)); CI runs ruff and pytest.
 
 ### 12.1 Demo application *(Owner: Sneha)*
 
 The demo runs the real pipeline with the trained checkpoints in `checkpoints/`. It never shows stored or hard-coded
-outputs. It has two front ends over one orchestrator:
+outputs. It has one service over the orchestrator and one web interface over the service:
 
 * **FastAPI** (`src/papertrace/api/main.py`): `POST /papers` uploads a PDF and returns paragraphs with role
   distributions (413 above the size limit, 415 for a non-PDF, 422 when nothing can be parsed). `POST /card` takes
   a paper id and component choices and returns a card. `POST /ask` returns a cited, verified answer to a question.
   `GET /health` reports which components can be loaded. A missing checkpoint gives 503 with the command that
   creates it.
-* **Streamlit** (`app/streamlit_app.py`): upload a PDF or pick the bundled sample. The page shows the TLDR and the
-  card. Each claim has a badge (verified, rewritten, unverified), the verifier score and its paragraph ids. An
-  *Evidence* button highlights the cited paragraphs in the paper text, and each paragraph is tinted by its M1 role.
-  Withheld claims are listed in grey under "Could not verify". Sidebar toggles switch the generator (fine-tuned,
-  zero-shot, extractive baseline, auto), the retriever (M2 or BM25), the role prior and the verifier (M4, lexical
-  or off). These are the same switches as the API and `configs/pipeline.yaml`. An *Evaluation* tab renders the
-  tables and figures in `results/`. If no generative backend is configured, the extractive baseline runs and the
-  page says so. Setting `PAPERTRACE_API_URL` makes the app call the API instead of loading models itself.
+* **Web app** (`web/`, React + Vite + TypeScript, served by FastAPI): upload a PDF, enter an arXiv id or pick a
+  CC BY sample paper. The workspace shows the explanation on the left and the PDF on the right. Each claim has a
+  badge (Verified, Rewritten, Could not verify, Not checked), the verifier score on hover and citation chips;
+  clicking a chip highlights the cited paragraph in the PDF, coloured by its M1 role. Withheld claims are
+  collected in a "Could not verify" panel. The Settings drawer switches the generator (extractive baseline, an
+  Ollama model, the fine-tuned adapter when present), the retriever (M2 or BM25), the role prior and the verifier
+  (M4, lexical or off); these are the same switches as the API and `configs/pipeline.yaml`, and options that
+  cannot be loaded are greyed out with the reason. An Evaluation page renders the tables in `results/` through
+  `GET /results`, and Export downloads the explanation as Markdown or as JSON with the cited paragraphs. If no
+  generative backend is configured, the extractive baseline runs and the page says so.
 
 How to run it, including with Ollama or the LoRA adapter, is in [DEMO.md](DEMO.md).
 

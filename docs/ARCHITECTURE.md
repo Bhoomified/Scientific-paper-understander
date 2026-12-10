@@ -27,7 +27,7 @@ flowchart LR
     M4 -->|supported| SHOW[Card: shown with badge]
     M4 -->|1st fail| RW[Rewrite prompt with feedback] --> M3
     M4 -->|2nd fail| WH[Withheld: 'could not verify']
-    SHOW --> UI[Streamlit / FastAPI]
+    SHOW --> UI[Web app / FastAPI]
     WH --> UI
 ```
 
@@ -35,7 +35,7 @@ flowchart LR
 
 ```mermaid
 sequenceDiagram
-    participant U as User (Streamlit)
+    participant U as User (web app)
     participant O as orchestrator.explain
     participant R as M1 RolePredictor
     participant S as M2 Retriever
@@ -154,6 +154,7 @@ classDiagram
   training loop, baselines and inference wrapper, and depends only on `common/`. The exceptions are deliberate:
   `retrieval.fit_prior` uses M1's predictor, `generation.extractive` uses M2's `Retriever`, and
   `generation.data_builder` reuses the QASPER loader and BM25.
-* `pipeline/orchestrator.py` is the only place that wires models together; `api/` and `app/` call it.
+* `pipeline/orchestrator.py` is the only place that wires models together; `api/` calls it and the web app talks
+  only to `api/`.
 * Every component is selected by `configs/pipeline.yaml` and can be swapped for its baseline through
-  `orchestrator.apply_choices` (the Streamlit sidebar and the API's `/card` options).
+  `orchestrator.apply_choices` (the web app's Settings drawer and the API's `/explain` and `/card` options).

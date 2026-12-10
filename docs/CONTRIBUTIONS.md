@@ -14,9 +14,9 @@ of the common files, the tests for all of these, and four report chapters.
 | Area | Vaishnavi | Bhoomi | Srinidhi | Sneha |
 | --- | --- | --- | --- | --- |
 | Trained model | M3 generator (`generation/`) | M1 roles (`roles/`) | M2 retriever (`retrieval/`) | M4 verifier (`verification/`) |
-| System module | `pipeline/`, `api/` | `parsing/` | `scripts/run_experiments.py`, `experiments/`, `scripts/make_figures.py` | `app/streamlit_app.py` |
+| System module | `pipeline/`, `api/` | `parsing/` | `scripts/run_experiments.py`, `experiments/`, `scripts/make_figures.py` | `web/` (React web app) |
 | Shared files | `common/schema.py`, `common/config.py` | `common/text.py`, `common/vocab.py`, `scripts/download_data.py` | `common/metrics.py`, `common/stats.py`, `scripts/check_leakage.py` | `common/seed.py`, `common/logging.py`, `common/io.py`, CI workflow |
-| Tests | `tests/generation`, `tests/pipeline`, `tests/api` | `tests/parsing`, `tests/roles` | `tests/retrieval`, `tests/common/test_metrics_stats.py` | `tests/verification`, `tests/app`, `tests/common/test_io_seed.py` |
+| Tests | `tests/generation`, `tests/pipeline`, `tests/api` | `tests/parsing`, `tests/roles` | `tests/retrieval`, `tests/common/test_metrics_stats.py` | `tests/verification`, `web/src/**/*.test.*`, `web/e2e/`, `tests/common/test_io_seed.py` |
 | Report chapters | Introduction, Problem formulation, M3, System architecture | Dataset description, Preprocessing, M1, Limitations | Experimental setup, Results, Ablations, Error analysis | M4, Baseline comparisons, Demo, Future scope |
 
 Files that did not fit the specification's table were assigned to the closest area:
@@ -206,15 +206,11 @@ Generated from the repository: top-level classes (with methods) and functions pe
 | File | Classes and functions (top level) | Tests |
 |---|---|---|
 | `.github/workflows/ci.yml` | – |  |
-| `app/streamlit_app.py` | `choices_from_labels()`, `claim_badge()`, `paragraph_html()`, `role_legend_html()`, `sample_pdfs()`, `_parse()`, `run_pipeline()`, `card_json()`, `render_card()`, `ordered_tables()`, `render_evaluation()`, `main()` |  |
 | `configs/m4_full.yaml` | – |  |
 | `configs/m4_full_mnli.yaml` | – |  |
 | `configs/m4_tiny.yaml` | – |  |
 | `docs/DEMO.md` | – |  |
 | `docs/TESTING.md` | – |  |
-| `docs/img/demo_card.png` | – |  |
-| `docs/img/demo_evaluation.png` | – |  |
-| `docs/img/demo_evidence.png` | – |  |
 | `src/papertrace/common/__init__.py` | – |  |
 | `src/papertrace/common/io.py` | `DataFormatError`, `ensure_dir()`, `read_jsonl()`, `write_jsonl()`, `read_json()`, `write_json()`, `write_csv()`, `read_csv()` |  |
 | `src/papertrace/common/logging.py` | `get_logger()` |  |
@@ -226,8 +222,6 @@ Generated from the repository: top-level classes (with methods) and functions pe
 | `src/papertrace/verification/model.py` | `exact_match()`, `TinyCrossEncoder` (__init__, forward), `HFCrossEncoder` (__init__, forward), `CrossEncoderClassifier` (__init__, forward), `build_model()`, `count_parameters()`, `save_checkpoint()`, `Verifier` (__init__, load, score_pairs, score, is_supported) |  |
 | `src/papertrace/verification/synthetic.py` | `_match_case()`, `number_change()`, `harvest_names()`, `entity_swap()`, `negation()`, `comparative_flip()`, `perturb()` |  |
 | `src/papertrace/verification/train.py` | `warmup_linear()`, `verification_report()`, `_batch_loss()`, `train()`, `main()` |  |
-| `tests/app/__init__.py` | – | 0 |
-| `tests/app/test_streamlit_app.py` | – | 5 |
 | `tests/common/__init__.py` | – | 0 |
 | `tests/common/test_io_seed.py` | – | 6 |
 | `tests/verification/__init__.py` | – | 0 |
@@ -320,10 +314,10 @@ pushed branch.
 1. `4026948` feat(verification): calibrate decision threshold for balanced accuracy on dev
 1. `68c1e23` feat(verification): add lexical-overlap, TF-IDF pair LR and MiniCheck baselines
 1. `4baec40` feat(verification): train verifier with label smoothing and per-error-type evaluation
-1. `c97e862` feat(app): add Streamlit demo with verified card, evidence view and component toggles
+1. `c97e862` feat(app): add the v1 demo page with verified card, evidence view and component toggles (replaced by `web/` in v2)
 1. `228c2ec` docs(demo): explain running the app locally, with Ollama, the LoRA adapter and the API
 1. `4871b92` docs(report): add M4, baseline, demo and future-scope chapters
 1. `4bbc65a` ci: fail when README or report tables drift from results/
 1. `89657d1` docs(demo): add app screenshots and order the evaluation tab like the report
-1. `ff3acea` feat(app): download the card with its cited paragraphs as JSON
+1. `ff3acea` feat(app): download the card with its cited paragraphs as JSON (now the web app's JSON export)
 1. `1d98f4d` docs(testing): record test coverage, the last test runs and the clean-environment check

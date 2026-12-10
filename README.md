@@ -39,7 +39,8 @@ make setup data test app
   the leakage exclusion list. See [data/README.md](data/README.md).
 * `make test`: runs the offline CPU test suite. [docs/TESTING.md](docs/TESTING.md) has the last run.
 * `make train-tiny`: trains M1, M2 and M4 in tiny mode, fits the role prior and calibrates thresholds.
-* `make app`: starts the Streamlit demo. `make api` starts the FastAPI service.
+* `make demo` (or `make app`): fetches what is missing, trains the tiny models if needed, builds the web app and
+  serves it with the API on http://127.0.0.1:8000. `make api` starts only the FastAPI service.
 * `make experiments-tiny figures`: reruns every executed experiment and regenerates the tables and figures.
   `SUBSET=50 SEEDS=0` gives a quick run.
 
@@ -158,7 +159,8 @@ build session, so none of them has results. All the code exists, and
 
 ```
 src/papertrace/   common/ parsing/ roles/ (M1) retrieval/ (M2) generation/ (M3) verification/ (M4) pipeline/ api/
-app/              Streamlit demo
+web/              React + Vite + TypeScript web app (served by FastAPI after `make web-build`)
+samples/          CC BY sample papers and their manifest
 scripts/          download_data, check_leakage, dataset_stats, run_experiments, make_figures, build_silver
 experiments/      one script per results table, plus the planned GPU evaluations
 configs/          tiny and full configs per model, pipeline.yaml, pipeline_full.yaml
@@ -176,9 +178,9 @@ report chapters. Per-file and per-function details are in [docs/CONTRIBUTIONS.md
 | Area | Vaishnavi | Bhoomi | Srinidhi | Sneha |
 | --- | --- | --- | --- | --- |
 | Trained model | M3 generator (`generation/`) | M1 roles (`roles/`) | M2 retriever (`retrieval/`) | M4 verifier (`verification/`) |
-| System module | `pipeline/`, `api/` | `parsing/` | `scripts/run_experiments.py`, `experiments/`, `scripts/make_figures.py` | `app/streamlit_app.py` |
+| System module | `pipeline/`, `api/` | `parsing/` | `scripts/run_experiments.py`, `experiments/`, `scripts/make_figures.py` | `web/` (React web app) |
 | Shared files | `common/schema.py`, `common/config.py` | `common/text.py`, `common/vocab.py`, `scripts/download_data.py` | `common/metrics.py`, `common/stats.py`, `scripts/check_leakage.py` | `common/seed.py`, `common/logging.py`, `common/io.py`, CI workflow |
-| Tests | `tests/generation`, `tests/pipeline`, `tests/api` | `tests/parsing`, `tests/roles` | `tests/retrieval`, `tests/common/test_metrics_stats.py` | `tests/verification`, `tests/app`, `tests/common/test_io_seed.py` |
+| Tests | `tests/generation`, `tests/pipeline`, `tests/api` | `tests/parsing`, `tests/roles` | `tests/retrieval`, `tests/common/test_metrics_stats.py` | `tests/verification`, `web/src/**/*.test.*`, `web/e2e/`, `tests/common/test_io_seed.py` |
 | Report chapters | Introduction, Problem formulation, M3, System architecture | Dataset description, Preprocessing, M1, Limitations | Experimental setup, Results, Ablations, Error analysis | M4, Baseline comparisons, Demo, Future scope |
 
 ## Licences

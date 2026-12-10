@@ -25,10 +25,9 @@ make test    # pytest
 | Pipeline integration with stub components | `tests/pipeline/test_orchestrator.py` (verify, rewrite, withhold, invalid citations, verifier off, bad JSON regenerated then reported, `ask`, missing checkpoints, baselines-only build) |
 | API with FastAPI `TestClient` | `tests/api/test_api.py` (health, upload → card → ask, 413/415/422/404 errors, 503 for a missing checkpoint) |
 | Reproducibility: same seed, identical tiny-training losses | `tests/roles/test_train.py::test_train_reproducible_and_learns`, `tests/retrieval/test_train.py::test_train_reproducible`, `tests/verification/test_train.py::test_train_calibrate_save_load`, `tests/common/test_io_seed.py::test_set_seed_reproducible` |
-| Demo app | `tests/app/test_streamlit_app.py` (sidebar mapping, badges, role colours, headless render with `AppTest`, Evaluation-tab order, card JSON export) |
 | Experiment and data scripts | `tests/experiments/` (E0/E1/E2 sheets and scoring, QASPER role-prior evaluation, verifier comparison), `tests/scripts/test_dataset_stats.py` |
 
-Test count per folder: api 4, app 5, common 27, experiments 6, generation 22, parsing 10, pipeline 6, retrieval 14,
+Test count per folder: api 4, common 27, experiments 6, generation 22, parsing 10, pipeline 6, retrieval 14,
 roles 9, scripts 2, verification 20.
 
 ## Last runs (build session, 2026-12-10)
@@ -55,7 +54,6 @@ M3 masking test, 0.92 s; every other test is under 0.5 s.
 | `make data` | every URL for CSAbstruct, SciTLDR (A, AIC, FullText), QASPER v0.3 and SciFact verified and downloaded; `check_leakage.py --write`: 49 leaking keys, 71 train/dev items excluded, 0 leaks remain |
 | `make experiments-tiny SUBSET=40 SEEDS=0` | all five steps finished (M1, M2, M4, M3 baselines, end-to-end) in 13 min 13 s; arXiv was blocked by the network policy and the end-to-end step logged this and used rendered PDFs |
 | `make figures` | 9 tables and 7 figures written |
-| `make app` | Streamlit served on `http://localhost:8501` and `/_stcore/health` answered `ok` |
 
 Every commit in the PR was also checked in a separate worktree (`ruff check .` and `pytest` at that commit).
 This found two ordering problems, both fixed in the history before the push: `common/io.py` was introduced after

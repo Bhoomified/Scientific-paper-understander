@@ -1,5 +1,5 @@
 # End-to-end PaperTrace pipeline. Every component can be swapped for its baseline
-# (the Streamlit sidebar and the API's /card options map onto these keys).
+# (the web app's Settings drawer and the API's /explain and /card options map onto these keys).
 parser:
   grobid_url: null          # or set PAPERTRACE_GROBID_URL
   min_chars: 40
