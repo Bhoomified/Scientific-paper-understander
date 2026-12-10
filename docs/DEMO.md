@@ -20,7 +20,8 @@ In the app:
    rewrite, not checked), the verifier score, and the cited paragraph ids.
 3. Press **Evidence** next to a claim: the paper text below highlights the cited paragraphs (red outline) and every
    paragraph is tinted by its M1 role (legend above the text).
-4. Claims that failed verification twice are listed in grey under **Could not verify**.
+4. Claims that failed verification twice are listed in grey under **Could not verify**. **Download card (JSON)**
+   saves the card with its cited paragraphs, which is the format annotators use to judge claims offline.
 5. The sidebar swaps components: generator (extractive baseline / auto / zero-shot / fine-tuned), retriever
    (M2 / BM25), role prior on or off, verifier (M4 / lexical baseline / off).
 

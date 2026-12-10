@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import html
+import json
 import os
 import sys
 from pathlib import Path
@@ -127,6 +128,14 @@ def run_pipeline(data: bytes, choices: dict) -> tuple[Card, list[Paragraph]]:
     return orch.explain(paragraphs, cfg, components=comps), paragraphs
 
 
+def card_json(card: Card, paragraphs: list[Paragraph]) -> str:
+    """The card plus every cited paragraph, so an annotator can judge each claim offline."""
+    cited = {c for claims in card.fields.values() for cl in claims for c in cl.cites}
+    cited |= {c for cl in card.withheld for c in cl.cites}
+    return json.dumps({"card": json.loads(card.model_dump_json()),
+                       "cited_paragraphs": [p.model_dump() for p in paragraphs if p.id in cited]}, indent=2)
+
+
 def render_card(card: Card, paragraphs: list[Paragraph]) -> None:
     comps = card.meta.get("components", {})
     for note in card.meta.get("notes", []):
@@ -160,6 +169,8 @@ def render_card(card: Card, paragraphs: list[Paragraph]) -> None:
                         f'<small>({FIELD_TITLES.get(c.field or "", c.field)}; '
                         f'score {c.score if c.score is None else round(c.score, 2)})</small></div>',
                         unsafe_allow_html=True)
+    st.download_button("Download card (JSON)", card_json(card, paragraphs), file_name="papertrace_card.json",
+                       mime="application/json")
     st.divider()
     st.subheader("Paper text")
     st.markdown(role_legend_html(), unsafe_allow_html=True)

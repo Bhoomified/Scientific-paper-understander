@@ -44,3 +44,16 @@ def test_evaluation_tables_in_report_order(app_module):
     names = ["data", "m4", "zzz_new", "m1", "ablation", "qasper"]
     ordered = app_module.ordered_tables([Path(f"{n}.md") for n in names])
     assert [p.stem for p in ordered] == ["m1", "qasper", "m4", "ablation", "data", "zzz_new"]
+
+
+def test_card_json_includes_cited_paragraphs(app_module):
+    import json
+
+    from papertrace.common.schema import Card
+
+    paras = [Paragraph(id="P1", text="TraceNet verifies claims."), Paragraph(id="P2", text="Unrelated text here.")]
+    card = Card(tldr="t", fields={"method": [Claim(text="TraceNet verifies claims", cites=["P1"], status="supported")]},
+                withheld=[Claim(text="x", cites=["P1"], status="withheld")])
+    out = json.loads(app_module.card_json(card, paras))
+    assert out["card"]["fields"]["method"][0]["cites"] == ["P1"]
+    assert [p["id"] for p in out["cited_paragraphs"]] == ["P1"]
