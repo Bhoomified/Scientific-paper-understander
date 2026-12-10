@@ -28,3 +28,8 @@ jobs:
           PAPERTRACE_OFFLINE: "1"
           HF_HUB_OFFLINE: "1"
         run: pytest
+      - name: Result tables in README and report match results/
+        run: |
+          python scripts/make_figures.py
+          git diff --exit-code -- README.md docs/REPORT.md results/tables || {
+            echo "::error::Tables are out of date: run 'make figures' and commit the result."; exit 1; }
