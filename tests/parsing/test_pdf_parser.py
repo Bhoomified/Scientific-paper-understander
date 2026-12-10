@@ -36,3 +36,23 @@ def test_corrupt_and_empty_pdf(tmp_path):
 def test_parse_document_falls_back_without_grobid(sample_pdf, monkeypatch):
     monkeypatch.delenv("PAPERTRACE_GROBID_URL", raising=False)
     assert parse_document(sample_pdf)[0].id == "P1"
+
+
+def test_small_type_caption_is_kept_and_not_a_heading(tmp_path):
+    doc = fitz.open()
+    page = doc.new_page()
+    y = 72
+    body = ("TraceNet links every generated claim to the paragraphs that support it, and the verifier rejects "
+            "claims that the cited text does not entail.")
+    for text, size, font in (("1 Results", 13, "hebo"), (body, 10, "helv"), ("Table 2: Recall@10 by retriever", 8, "helv"),
+                             (body.replace("TraceNet", "The system"), 10, "helv")):
+        for line in [text[i:i + 80] for i in range(0, len(text), 80)]:
+            page.insert_text((72, y), line, fontname=font, fontsize=size)
+            y += size * 1.3
+        y += 10
+    path = tmp_path / "cap.pdf"
+    doc.save(str(path))
+    paras = parse_pdf(path)
+    caps = [p for p in paras if p.section.endswith("(caption)")]
+    assert len(caps) == 1 and caps[0].text.startswith("Table 2") and caps[0].section == "1 Results (caption)"
+    assert all(p.section.startswith("1 Results") for p in paras)

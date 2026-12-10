@@ -17,7 +17,7 @@ import pymupdf as fitz
 
 from papertrace.common.logging import get_logger
 from papertrace.common.schema import Paragraph
-from papertrace.parsing.paragraphs import RawParagraph, finalize_paragraphs
+from papertrace.parsing.paragraphs import RawParagraph, finalize_paragraphs, is_caption
 
 log = get_logger(__name__)
 
@@ -130,15 +130,16 @@ def parse_pdf(source: str | Path | bytes, include_references: bool = False, min_
         text = b["text"]
         if _PAGE_NUM.match(text) or re.sub(r"\d+", "#", text.lower()) in running:
             continue
-        if _is_heading(b, body_size):
+        caption = is_caption(text)
+        if not caption and _is_heading(b, body_size):
             section = _clean_heading(text)
             plain = re.sub(r"^[\dIVX.]+\s+", "", section).lower()
             if plain in STOP_HEADINGS and not include_references:
                 break
             continue
-        if b["size"] < body_size - 1.5 and len(text) < 200:
-            continue  # footnotes, captions in small type, affiliations
-        raws.append(RawParagraph(section, b["page"], text))
+        if not caption and b["size"] < body_size - 1.5 and len(text) < 200:
+            continue  # footnotes and affiliations in small type (captions are kept: results often live there)
+        raws.append(RawParagraph(section, b["page"], text, "caption" if caption else "text"))
     paragraphs = finalize_paragraphs(raws, min_chars=min_chars, max_words=max_words)
     if not paragraphs:
         raise PDFParseError("no paragraphs could be recovered from the PDF")

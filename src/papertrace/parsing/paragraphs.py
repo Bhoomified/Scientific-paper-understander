@@ -2,11 +2,20 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from papertrace.common.schema import Paragraph
 from papertrace.common.text import normalize_text, split_sentences
+
+CAPTION_RE = re.compile(r"^(fig(ure)?|table|tab)\.?\s*[\dIVX]+[a-z]?\s*[.:|]", re.I)
+CAPTION_SUFFIX = " (caption)"
+
+
+def is_caption(text: str) -> bool:
+    """``Figure 2: ...``, ``Fig. 3.``, ``Table IV: ...``: captions stay separate paragraphs."""
+    return bool(CAPTION_RE.match(text.strip()))
 
 
 @dataclass
@@ -14,6 +23,7 @@ class RawParagraph:
     section: str
     page: int
     text: str
+    kind: str = "text"  # "text" or "caption"
 
 
 def _ends_sentence(text: str) -> bool:
@@ -47,17 +57,20 @@ def finalize_paragraphs(raws: Iterable[RawParagraph], min_chars: int = 40, max_w
         text = normalize_text(raw.text)
         if not text:
             continue
+        kind = "caption" if raw.kind == "caption" or is_caption(text) else "text"
         prev = merged[-1] if merged else None
-        same_section = prev is not None and prev.section == raw.section
-        # A block that continues an unfinished sentence (column or page break) joins its predecessor.
+        same_section = prev is not None and prev.section == raw.section and prev.kind == kind == "text"
+        # A block that continues an unfinished sentence (column or page break) joins its predecessor;
+        # captions never merge with body text, so a citation of a caption points at the caption alone.
         if merge_continuations and same_section and (not _ends_sentence(prev.text) or len(prev.text) < min_chars):
             prev.text = f"{prev.text} {text}"
             continue
-        merged.append(RawParagraph(raw.section, raw.page, text))
+        merged.append(RawParagraph(raw.section, raw.page, text, kind))
     # A trailing fragment that is still too short joins the previous paragraph of its section.
     cleaned: list[RawParagraph] = []
     for raw in merged:
-        if len(raw.text) < min_chars and cleaned and cleaned[-1].section == raw.section:
+        if (raw.kind == "text" and len(raw.text) < min_chars and cleaned and cleaned[-1].section == raw.section
+                and cleaned[-1].kind == "text"):
             cleaned[-1].text = f"{cleaned[-1].text} {raw.text}"
         else:
             cleaned.append(raw)
@@ -65,8 +78,8 @@ def finalize_paragraphs(raws: Iterable[RawParagraph], min_chars: int = 40, max_w
     for raw in cleaned:
         for piece in split_long(raw.text, max_words):
             if piece.strip():
-                out.append(Paragraph(id=f"{id_prefix}{len(out) + 1}", section=raw.section, page=raw.page,
-                                     text=piece))
+                section = raw.section + (CAPTION_SUFFIX if raw.kind == "caption" else "")
+                out.append(Paragraph(id=f"{id_prefix}{len(out) + 1}", section=section, page=raw.page, text=piece))
     return out
 
 

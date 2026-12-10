@@ -4,6 +4,7 @@ from papertrace.parsing.grobid_client import GrobidError, tei_to_paragraphs
 from papertrace.parsing.paragraphs import (
     RawParagraph,
     finalize_paragraphs,
+    is_caption,
     paragraphs_from_sections,
     paragraphs_from_sentences,
     split_long,
@@ -55,3 +56,15 @@ def test_tei_to_paragraphs():
     assert [p.section for p in paras] == ["Abstract", "1 Introduction", "2 Method"]
     with pytest.raises(GrobidError):
         tei_to_paragraphs("<not-xml")
+
+
+def test_captions_stay_separate():
+    assert is_caption("Figure 2: Accuracy by dataset") and is_caption("Fig. 3. Overview") and is_caption("Table IV | x")
+    assert not is_caption("Tables are useful.") and not is_caption("Figure out the answer.")
+    raws = [RawParagraph("Results", 3, "Our model reaches 68.4 Recall@10 on the test split as shown in"),
+            RawParagraph("Results", 3, "Table 2: Recall@10 of all retrievers"),
+            RawParagraph("Results", 3, "which is higher than every baseline we tried."),
+            RawParagraph("Results", 3, "Figure 3: Short.")]
+    paras = finalize_paragraphs(raws, min_chars=40)
+    assert [p.section for p in paras] == ["Results", "Results (caption)", "Results", "Results (caption)"]
+    assert paras[1].text == "Table 2: Recall@10 of all retrievers" and paras[3].text == "Figure 3: Short."
