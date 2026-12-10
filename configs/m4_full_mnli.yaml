@@ -1,0 +1,9 @@
+# Baseline: the same DeBERTa-v3 cross-encoder trained on MNLI only (entailment = supported),
+# evaluated on the M4 test data to measure the domain gap reported by SciFact.
+_base: m4_full.yaml
+output_dir: checkpoints/m4_full_mnli
+data:
+  sources: [mnli]
+  evaluate_test: false
+train:
+  epochs: 1
