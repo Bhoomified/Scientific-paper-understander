@@ -1,0 +1,11 @@
+# End-to-end pipeline with the GPU-trained full models (paths written by notebooks/colab_full_training.ipynb).
+# Used for the planned E0/E1/E2 runs and ablations: experiments/e2e_eval.py --config configs/pipeline_full.yaml
+_base: pipeline.yaml
+roles:
+  checkpoint: checkpoints/m1_full_seed0
+retriever:
+  checkpoint: checkpoints/m2_full
+  role_prior_path: checkpoints/m2_full/role_prior.json
+verifier:
+  checkpoint: checkpoints/m4_full
+  lexical_threshold_path: checkpoints/m4_full/lexical_threshold.json  # python -m papertrace.verification.calibrate --config configs/m4_full.yaml --out <this path>
