@@ -1,0 +1,292 @@
+# PaperTrace: Role-Aware Retrieval and Science-Domain Verification for Faithful Generative Explanation of Research Papers
+
+*Course project report, Deep Learning. Team: Vaishnavi, Bhoomi, Srinidhi, Sneha (chapter ownership in
+[CONTRIBUTIONS.md](CONTRIBUTIONS.md)). Every number in the Results, Ablations and Error-analysis chapters is generated
+from `results/*.csv` by `scripts/make_figures.py`; GPU experiments are listed as planned and have no numbers.*
+
+## Abstract
+
+Students increasingly read research papers through AI-generated summaries, yet they cannot tell which generated
+statements the paper actually supports. PaperTrace generates a structured explanation card for a computer-science
+paper (objective, method, setup, results, claims, stated limitations and a one-sentence TLDR) in which every claim
+cites paragraph ids and must pass a learned verifier before it is shown; a claim that fails is rewritten once with
+feedback and otherwise withheld and listed as "could not verify". The system combines four trained models: a
+rhetorical-role classifier (M1), a dense in-paper retriever with a role prior (M2), a generative explainer (M3,
+Qwen3-4B with QLoRA) and a science-domain claim verifier (M4). This report describes the complete implementation and
+the CPU experiments run so far with small, randomly initialised ("tiny") versions of M1, M2 and M4 on CSAbstruct and
+on SciTLDR-based proxy tasks, plus extractive baselines for M3 and an end-to-end smoke run. The GPU experiments that
+test our four hypotheses (fine-tuned generator, role priors on QASPER, verifier versus MiniCheck, ablation of
+verification) are implemented and scripted but not yet run.
+
+## 1. Introduction
+
+*(Owner: Vaishnavi)*
+
+Generated summaries are now a common entry point into the research literature, but they fail in a way readers
+cannot see: a fluent sentence that the paper never says. Tools today either summarise (Semantic Scholar TLDRs) or
+attach passages to an answer (NotebookLM, citation-returning LLM APIs). We did not find a reading tool that checks
+each generated statement against the paper before showing it, and reports what it could not check.
+
+PaperTrace is built around one rule: **a generated sentence is shown only if a verifier, reading the paragraphs it
+cites, judges it supported.** The generator (M3) writes everything the reader sees; the other three models decide
+what M3 reads (M1, M2) and what may be shown (M4). This keeps the system generative, as the course requires, while
+making each displayed claim auditable: the reader can click it and see the highlighted evidence.
+
+Contributions of this project:
+
+1. a complete, tested pipeline (parser, four models, verify-rewrite-withhold loop, REST API and web demo) where every
+   component can be swapped for a baseline from configuration;
+2. a role prior that injects rhetorical structure, learned on abstracts, into full-paper evidence retrieval;
+3. a science-domain verifier trained on SciFact plus synthetic errors built from CS papers (number, entity,
+   negation, comparative, unrelated evidence), with a dev-calibrated threshold;
+4. a leakage audit across all datasets, which found and removed duplicated papers across official splits;
+5. CPU experiments for M1, M2 and M4 in tiny mode (3 seeds), M3 extractive baselines and an end-to-end run, with
+   the GPU experiments fully scripted.
+
+## 2. Background and related work
+
+*(Owner: Vaishnavi)*
+
+**Scientific summarisation and QA.** SciTLDR (Cachola et al., Findings EMNLP 2020) introduced extreme one-sentence
+summaries of CS papers with multiple references per test paper. QASPER (Dasigi et al., NAACL 2021) poses
+information-seeking questions over full NLP papers with annotated evidence paragraphs.
+
+**Rhetorical structure.** CSAbstruct (Cohan et al., EMNLP 2019) labels sentences of CS abstracts as background,
+objective, method, result or other, and showed that modelling sentences jointly in their abstract context helps.
+SciBERT (Beltagy et al., EMNLP 2019) provides a scientific-vocabulary encoder for such tasks.
+
+**Dense retrieval.** DPR (Karpukhin et al., EMNLP 2020) trains bi-encoders with in-batch negatives and BM25 hard
+negatives; we use the same objective inside a single paper.
+
+**Attribution and factuality.** ALCE (Gao et al., EMNLP 2023) evaluates LLM answers with citations; FActScore (Min
+et al., EMNLP 2023) scores long-form generations by atomic facts; MiniCheck (Tang et al., EMNLP 2024) is a small,
+efficient grounding checker. SciFact (Wadden et al., EMNLP 2020) verifies scientific claims against abstracts.
+OpenScholar (Asai et al., arXiv 2411.14199) synthesises literature with retrieval and self-feedback.
+
+**Reading interfaces.** Paper Plain (August et al., TOCHI 2023) and ScholarPhi (Head et al., CHI 2021) augment the
+reading of papers with plain-language summaries and in-situ definitions.
+
+**Limitations generation.** LimGen (Faizullah et al., arXiv 2403.15529) and LimitGen (Xu et al., ACL 2025) study
+generating or identifying the limitations of papers.
+
+**Models and efficient fine-tuning.** Qwen3 (arXiv 2505.09388) is our generator family; LoRA (arXiv 2106.09685) and
+QLoRA (arXiv 2305.14314) make fine-tuning a 4B model feasible on one T4; DeBERTaV3 (arXiv 2111.09543) is our
+full-mode verifier encoder.
+
+## 3. Literature review
+
+*(Owner: Vaishnavi)*
+
+| Work | What it contributes | What it leaves open for PaperTrace |
+|---|---|---|
+| QASPER (Dasigi et al., 2021) | full-paper QA with evidence | the authors report that models trail humans by at least 27 F1 and that 55.5% of questions need evidence from several paragraphs: evidence retrieval across a paper is the bottleneck |
+| SciFact (Wadden et al., 2020) | claim verification against abstracts | the authors report that fact-checkers trained on Wikipedia or news generalise poorly to scientific claims |
+| ALCE (Gao et al., 2023) | benchmark for generation with citations | the authors report that the best models lacked complete citation support 50% of the time on ELI5 |
+| MiniCheck (Tang et al., 2024) | small grounding checker | benchmarked on general grounding data, not on claims about CS papers |
+| CSAbstruct (Cohan et al., 2019) | sentence roles in abstracts | role models are trained on abstracts; full-paper retrieval does not use roles |
+| FActScore (Min et al., 2023) | atomic-fact precision | evaluation metric, not a filter applied before display |
+| OpenScholar (Asai et al., 2024) | retrieval-augmented synthesis with feedback | literature-level synthesis rather than verified reading of a single paper |
+| Paper Plain / ScholarPhi | reading support interfaces | do not verify generated statements |
+
+*(The percentages above are quoted from the cited papers, not produced by this project.)*
+
+## 4. Research gap
+
+1. **Author-acknowledged:** full-paper QA needs multi-paragraph evidence and models lag humans (QASPER).
+2. **Author-acknowledged:** general-domain fact-checkers transfer poorly to science (SciFact).
+3. **Author-acknowledged:** citation support of LLM outputs is often incomplete (ALCE).
+4. **Cross-paper:** the best small grounding checker (MiniCheck) is not evaluated on claims about CS papers.
+5. **Cross-paper:** rhetorical-role models exist for abstracts (CSAbstruct) but full-paper retrieval ignores roles.
+
+PaperTrace tests whether role-aware retrieval (gaps 1, 5), a science-domain verifier (gaps 2, 4) and a
+verify-before-display loop (gap 3) make generated explanations more faithful.
+
+## 5. Problem formulation
+
+*(Owner: Vaishnavi)*
+
+A paper is a sequence of paragraphs $\mathcal{P} = (p_1, \dots, p_n)$ with ids, sections and pages. A card has fields
+$\mathcal{F} = \{\text{objective}, \text{method}, \text{setup}, \text{results}, \text{claims},
+\text{stated\_limitations}\}$ and a TLDR. For each field $f$, the system outputs claims $c$ with citation sets
+$C(c) \subseteq \mathcal{P}$. A claim is displayed iff
+
+$$ v(c, C(c)) = P_\theta(\text{supported} \mid c, C(c)) \ge \delta, $$
+
+where $\delta$ is calibrated on dev. A rejected claim gets one rewrite $c' = G(c, C(c), \text{feedback})$ and is
+displayed iff $v(c', C(c')) \ge \delta$; otherwise it is withheld. The objective is a high **supported-claim rate**
+(fraction of displayed claims that humans judge supported by their citations) at useful coverage (claims shown per
+field), measured on a 32-paper annotated set (planned).
+
+**Hypotheses (stated, not claimed):**
+
+* **H1:** fine-tuned M3 gives a higher human-judged supported-claim rate than zero-shot Qwen3-4B (Wilcoxon signed-rank over papers).
+* **H2:** role priors raise evidence Recall@10 (paired bootstrap 95% CI).
+* **H3:** M4 beats MiniCheck on balanced accuracy for generated CS-paper claims (McNemar).
+* **H4:** removing verification causes the largest drop in supported-claim rate among all ablations.
+
+## 6. Objectives
+
+1. Build the four models with identical code paths for `tiny` (CPU) and `full` (GPU) modes.
+2. Build the end-to-end pipeline, API and demo with swappable baselines.
+3. Run all CPU-feasible experiments with 3 seeds and report mean ± std; script all GPU experiments.
+4. Audit dataset splits for leakage and never tune on test.
+5. Implement the statistical tests needed for H1-H4.
+
+## 7. Methodology
+
+The pipeline is *parse → role → retrieve → generate → verify (→ rewrite → verify) → display*. Each model is trained
+separately on public data (Section 11); the pipeline is evaluated end to end. Baselines replace one component at a
+time: majority / TF-IDF+LR for M1, BM25 / TF-IDF / untuned encoder for M2, lead-1 / extractive for M3, lexical
+overlap / TF-IDF pair LR / MiniCheck / MNLI-only DeBERTa for M4. Because no GPU was available, tiny versions of M1,
+M2 and M4 are trained on CPU and evaluated on the official CSAbstruct test set and on SciTLDR proxy tasks that need
+no extra annotation; M3's fine-tuning is planned.
+
+## 8. System architecture
+
+*(Owner: Vaishnavi)* Diagrams (system, sequence, training workflow and class diagram) are in
+[ARCHITECTURE.md](ARCHITECTURE.md). The summary:
+
+```mermaid
+flowchart LR
+    PDF --> Parser --> M1[M1 roles] --> M2[M2 retrieval + role prior] --> M3[M3 generator] --> M4[M4 verifier]
+    M4 -->|supported| Card
+    M4 -->|fail once| Rewrite --> M3
+    M4 -->|fail twice| Withheld
+```
+
+`pipeline/orchestrator.py` is the only module that wires models together; the FastAPI service and the Streamlit app
+call it, and each component is selected by `configs/pipeline.yaml`.
+
+## 9. Detailed deep-learning architecture
+
+### 9.1 M1: hierarchical role classifier *(Owner: Bhoomi)*
+
+*(Chapter owner: Bhoomi. Written in a following commit.)*
+
+### 9.2 M2: bi-encoder with role prior *(Owner: Srinidhi)*
+
+*(Chapter owner: Srinidhi. Written in a following commit.)*
+
+### 9.3 M3: cited generator with QLoRA *(Owner: Vaishnavi)*
+
+Qwen3-4B is loaded in 4-bit NF4; LoRA adapters ($r=16$, $\alpha=32$, dropout 0.05) are added to the q, k, v, o,
+gate, up and down projections: $W' = W_0 + \frac{\alpha}{r} BA$ with $A \in \mathbb{R}^{r \times d}$,
+$B \in \mathbb{R}^{d \times r}$ and only $A, B$ trained. For a prompt $x$ and target $y$, the loss counts target
+tokens only (prompt labels are $-100$):
+
+$$ \mathcal{L}_{M3} = -\frac{1}{|y|}\sum_{t=1}^{|y|} \log P_\theta(y_t \mid x, y_{<t}) $$
+
+Training: paged AdamW 8-bit, learning rate 2e-4 with cosine decay and 3% warmup, 2 epochs, max length 4096, batch 1
+× gradient accumulation 16, gradient checkpointing. Output schema: `{"tldr": str, "fields": {name: [{"claim": str,
+"cites": ["P12"]}]}}`, validated with pydantic.
+
+### 9.4 M4: cross-encoder verifier *(Owner: Sneha)*
+
+*(Chapter owner: Sneha. Written in a following commit.)*
+
+## 10. Datasets
+
+*(Chapter owner: Bhoomi. Written in a following commit.)*
+
+## 11. Preprocessing
+
+*(Chapter owner: Bhoomi. Written in a following commit.)*
+
+## 12. Implementation
+
+Python package `papertrace` (`src/` layout) with one sub-package per model plus `parsing`, `pipeline`, `api`;
+PyTorch for all models, Hugging Face Transformers/PEFT/bitsandbytes for full mode, scikit-learn and rank-bm25 for
+baselines, FastAPI and Streamlit for serving. Configuration is YAML with inheritance (`_base`) and command-line
+overrides. 100+ unit and integration tests run offline on CPU ([TESTING.md](TESTING.md)); CI runs ruff and pytest.
+
+### 12.1 Demo application *(Owner: Sneha)*
+
+*(Chapter owner: Sneha. Written in a following commit.)*
+
+## 13. Training and validation
+
+*(Chapter owner: Srinidhi. Written in a following commit.)*
+
+## 14. Experimental setup
+
+*(Chapter owner: Srinidhi. Written in a following commit.)*
+
+## 15. Baselines
+
+*(Chapter owner: Sneha. Written in a following commit.)*
+
+## 16. Results (executed runs only)
+
+*(Chapter owner: Srinidhi. Written in a following commit.)*
+
+### 16.1 M1 rhetorical roles, CSAbstruct test
+
+*(Chapter owner: Srinidhi. Written in a following commit.)*
+
+### 16.2 M2 evidence retrieval, SciTLDR proxy test
+
+*(Chapter owner: Srinidhi. Written in a following commit.)*
+
+### 16.3 M4 verification, SciTLDR synthetic-error proxy test
+
+*(Chapter owner: Srinidhi. Written in a following commit.)*
+
+### 16.4 M3 extractive baselines, SciTLDR-A test
+
+*(Chapter owner: Srinidhi. Written in a following commit.)*
+
+### 16.5 End-to-end smoke run
+
+*(Chapter owner: Srinidhi. Written in a following commit.)*
+
+### 16.6 M2 tiny on QASPER test (cross-dataset)
+
+*(Chapter owner: Srinidhi. Written in a following commit.)*
+
+## 17. Ablations
+
+*(Chapter owner: Srinidhi. Written in a following commit.)*
+
+## 18. Error analysis
+
+*(Chapter owner: Srinidhi. Written in a following commit.)*
+
+## 19. Limitations
+
+*(Chapter owner: Bhoomi. Written in a following commit.)*
+
+## 20. Future scope
+
+*(Chapter owner: Sneha. Written in a following commit.)*
+
+## 21. Conclusion
+
+PaperTrace implements a verify-before-display explanation system for CS papers in which a generative model writes
+every sentence and three supporting models decide what it reads and what may be shown. The full code, tests, data
+pipeline with a leakage audit, demo, and scripted GPU experiments are in place; the CPU experiments in Section 16 check
+that each component trains and is measured correctly. Whether the design improves faithfulness (H1-H4) is decided by
+the planned GPU runs and human evaluation, not by this report.
+
+## 22. References
+
+1. Cachola, I., Lo, K., Cohan, A., Weld, D. S. TLDR: Extreme Summarization of Scientific Documents. Findings of EMNLP 2020. (SciTLDR)
+2. Dasigi, P., Lo, K., Beltagy, I., Cohan, A., Smith, N. A., Gardner, M. A Dataset of Information-Seeking Questions and Answers Anchored in Research Papers. NAACL 2021. (QASPER)
+3. Wadden, D., et al. Fact or Fiction: Verifying Scientific Claims. EMNLP 2020. (SciFact)
+4. Cohan, A., Beltagy, I., King, D., Dalvi, B., Weld, D. S. Pretrained Language Models for Sequential Sentence Classification. EMNLP 2019. (CSAbstruct)
+5. Beltagy, I., Lo, K., Cohan, A. SciBERT: A Pretrained Language Model for Scientific Text. EMNLP 2019.
+6. Karpukhin, V., et al. Dense Passage Retrieval for Open-Domain Question Answering. EMNLP 2020. (DPR)
+7. Gao, T., Yen, H., Yu, J., Chen, D. Enabling Large Language Models to Generate Text with Citations. EMNLP 2023. (ALCE)
+8. Min, S., et al. FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation. EMNLP 2023.
+9. Tang, L., Laban, P., Durrett, G. MiniCheck: Efficient Fact-Checking of LLMs on Grounding Documents. EMNLP 2024.
+10. Asai, A., et al. OpenScholar: Synthesizing Scientific Literature with Retrieval-augmented LMs. arXiv:2411.14199.
+11. Xu, et al. LimitGen. ACL 2025. *(full author list and title: to verify)*
+12. Faizullah, A. R. B. M., et al. LimGen: Probing the LLMs for Generating Suggestive Limitations of Research Papers. arXiv:2403.15529.
+13. August, T., et al. Paper Plain: Making Medical Research Papers Approachable to Healthcare Consumers with Natural Language Processing. ACM TOCHI 2023.
+14. Head, A., et al. Augmenting Scientific Papers with Just-in-Time, Position-Sensitive Definitions of Terms and Symbols. CHI 2021. (ScholarPhi)
+15. Qwen Team. Qwen3 Technical Report. arXiv:2505.09388.
+16. Hu, E. J., et al. LoRA: Low-Rank Adaptation of Large Language Models. arXiv:2106.09685.
+17. Dettmers, T., Pagnoni, A., Holtzman, A., Zettlemoyer, L. QLoRA: Efficient Finetuning of Quantized LLMs. arXiv:2305.14314.
+18. He, P., Gao, J., Chen, W. DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with Gradient-Disentangled Embedding Sharing. arXiv:2111.09543.
+
+Author lists marked "et al." are abbreviated; exact author lists and titles beyond the venue/arXiv id given by the
+team should be checked against the papers before submission (to verify).
