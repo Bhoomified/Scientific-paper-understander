@@ -31,6 +31,7 @@ KNOWN_HEADINGS = {
 STOP_HEADINGS = {"references", "bibliography"}
 _NUMBERED = re.compile(r"^(?:\d+(?:\.\d+)*\.?|[IVX]+\.|[A-Z]\.)\s+[A-Z][^\n]{0,80}$")
 _PAGE_NUM = re.compile(r"^\s*(?:page\s*)?\d{1,4}\s*$", re.I)
+_ARXIV_STAMP = re.compile(r"^arXiv:\d{4}\.\d{4,5}(v\d+)?\s+\[[\w.-]+\]", re.I)  # the margin stamp arXiv adds
 
 
 class PDFParseError(ValueError):
@@ -132,7 +133,7 @@ def parse_pdf(source: str | Path | bytes, include_references: bool = False, min_
     raws: list[RawParagraph] = []
     for b in blocks:
         text = b["text"]
-        if _PAGE_NUM.match(text) or re.sub(r"\d+", "#", text.lower()) in running:
+        if _PAGE_NUM.match(text) or _ARXIV_STAMP.match(text) or re.sub(r"\d+", "#", text.lower()) in running:
             continue
         caption = is_caption(text)
         if not caption and _is_heading(b, body_size):

@@ -31,6 +31,13 @@ def _ends_sentence(text: str) -> bool:
     return text.rstrip().endswith((".", "?", "!", ":", ".)", '."'))
 
 
+def join_text(a: str, b: str) -> str:
+    """Join two fragments, undoing a hyphenated line break (``eval-`` + ``uated`` -> ``evaluated``)."""
+    if a.endswith("-") and len(a) > 1 and a[-2].isalpha() and b[:1].islower():
+        return a[:-1] + b
+    return f"{a} {b}"
+
+
 def split_long(text: str, max_words: int) -> list[str]:
     """Split a paragraph at sentence boundaries so each piece has at most ``max_words`` words."""
     if len(text.split()) <= max_words:
@@ -64,7 +71,7 @@ def finalize_paragraphs(raws: Iterable[RawParagraph], min_chars: int = 40, max_w
         # A block that continues an unfinished sentence (column or page break) joins its predecessor;
         # captions never merge with body text, so a citation of a caption points at the caption alone.
         if merge_continuations and same_section and (not _ends_sentence(prev.text) or len(prev.text) < min_chars):
-            prev.text = f"{prev.text} {text}"
+            prev.text = join_text(prev.text, text)
             prev.boxes.extend(raw.boxes)
             continue
         merged.append(RawParagraph(raw.section, raw.page, text, kind, list(raw.boxes)))
@@ -73,7 +80,7 @@ def finalize_paragraphs(raws: Iterable[RawParagraph], min_chars: int = 40, max_w
     for raw in merged:
         if (raw.kind == "text" and len(raw.text) < min_chars and cleaned and cleaned[-1].section == raw.section
                 and cleaned[-1].kind == "text"):
-            cleaned[-1].text = f"{cleaned[-1].text} {raw.text}"
+            cleaned[-1].text = join_text(cleaned[-1].text, raw.text)
             cleaned[-1].boxes.extend(raw.boxes)
         else:
             cleaned.append(raw)

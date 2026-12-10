@@ -73,3 +73,13 @@ def test_extract_metadata_reads_title_from_first_page(sample_pdf):
     meta = extract_metadata(sample_pdf)
     assert meta["title"] == "TraceNet: Verified Explanations of Papers"
     assert isinstance(meta["authors"], str)
+
+
+def test_arxiv_margin_stamp_is_dropped(tmp_path):
+    from papertrace.parsing.pdf_parser import write_pdf
+
+    path = write_pdf(tmp_path / "stamp.pdf", "A Title For Testing", [
+        ("Abstract", ["arXiv:2105.03011v1 [cs.CL] 7 May 2021",
+                      "We study a question that matters a great deal to students and to researchers alike."])])
+    text = " ".join(p.text for p in parse_pdf(path))
+    assert "arXiv:2105.03011v1" not in text and "We study a question" in text
