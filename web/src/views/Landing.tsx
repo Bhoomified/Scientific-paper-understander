@@ -13,7 +13,7 @@ export function SetupNotice() {
   if (!info?.setup.length) return null;
   return (
     <section className="card space-y-4 p-6 text-left" aria-labelledby="setup">
-      <h2 id="setup" className="flex items-center gap-2 font-semibold"><Terminal className="h-4 w-4 text-accent" aria-hidden />Finish setting up</h2>
+      <h2 id="setup" className="flex items-center gap-2 font-semibold"><Terminal className="h-4 w-4 text-accent" aria-hidden />{info.setup_required ? "Finish setting up" : "Optional setup"}</h2>
       <ul className="space-y-4">
         {info.setup.map((s) => (
           <li key={s.item} className="space-y-1.5">
@@ -22,7 +22,11 @@ export function SetupNotice() {
           </li>
         ))}
       </ul>
-      <p className="text-xs text-muted">You can continue now: options that cannot run are greyed out in Settings, and the baselines work without any training.</p>
+      <p className="text-xs text-muted">
+        {info.setup_required
+          ? "You can continue now: options that cannot run are greyed out in Settings, and the baselines work without any training."
+          : "Everything else is ready. The quick summary works without this step."}
+      </p>
     </section>
   );
 }
