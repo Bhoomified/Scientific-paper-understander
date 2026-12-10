@@ -10,6 +10,7 @@ setup:
 
 data:
 	$(PYTHON) scripts/download_data.py --datasets csabstruct scitldr qasper scifact
+	$(PYTHON) scripts/check_leakage.py --write
 
 leakage:
 	$(PYTHON) scripts/check_leakage.py
