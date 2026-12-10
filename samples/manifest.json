@@ -1,0 +1,35 @@
+{
+  "note": "Sample papers for the demo. Each is licensed CC BY 4.0 (checked on its arXiv page by scripts/download_samples.py). QASPER is bundled; the others are downloaded by `make samples`.",
+  "samples": [
+    {
+      "id": "qasper",
+      "arxiv_id": "2105.03011",
+      "file": "2105.03011.pdf",
+      "title": "A Dataset of Information-Seeking Questions and Answers Anchored in Research Papers",
+      "authors": "Pradeep Dasigi, Kyle Lo, Iz Beltagy, Arman Cohan, Noah A. Smith, Matt Gardner",
+      "venue": "NAACL 2021",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "bundled": true
+    },
+    {
+      "id": "scifact",
+      "arxiv_id": "2004.14974",
+      "file": "2004.14974.pdf",
+      "title": "Fact or Fiction: Verifying Scientific Claims",
+      "authors": "David Wadden, Shanchuan Lin, Kyle Lo, Lucy Lu Wang, Madeleine van Zuylen, Arman Cohan, Hannaneh Hajishirzi",
+      "venue": "EMNLP 2020",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "bundled": false
+    },
+    {
+      "id": "scitldr",
+      "arxiv_id": "2004.15011",
+      "file": "2004.15011.pdf",
+      "title": "TLDR: Extreme Summarization of Scientific Documents",
+      "authors": "Isabel Cachola, Kyle Lo, Arman Cohan, Daniel S. Weld",
+      "venue": "Findings of EMNLP 2020",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "bundled": false
+    }
+  ]
+}
