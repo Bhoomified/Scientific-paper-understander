@@ -27,6 +27,19 @@ In the app:
 If no generative backend is configured, the app uses the **extractive baseline** and says so above the card. The
 app never shows stored or hard-coded outputs: every card comes from the models loaded at that moment.
 
+### Screenshots
+
+These are captured from the running app (`make app`) with the seed-0 tiny checkpoints, the extractive baseline
+generator, M2 with the role prior, and the M4 verifier. The uploaded PDF is the end-to-end test PDF
+`HJDUjKeA-.pdf`, rendered from the full text of a SciTLDR test paper (see `experiments/e2e_smoke.py`).
+
+| Card with verified TLDR | Evidence for a claim and the "Could not verify" list | Evaluation tab |
+|---|---|---|
+| ![card](img/demo_card.png) | ![evidence](img/demo_evidence.png) | ![evaluation](img/demo_evaluation.png) |
+
+The texts on screen are sentences copied from the paper by the extractive baseline. The Qwen3-4B generator would
+write its own sentences.
+
 ## Using a local LLM through Ollama (zero-shot Qwen3-4B)
 
 ```bash

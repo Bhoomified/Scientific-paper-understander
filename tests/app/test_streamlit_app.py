@@ -38,3 +38,9 @@ def test_app_renders_without_running_models():
     assert not at.exception
     assert at.title[0].value == "PaperTrace"
     assert any("Generator" == r.label for r in at.sidebar.radio)
+
+
+def test_evaluation_tables_in_report_order(app_module):
+    names = ["data", "m4", "zzz_new", "m1", "ablation", "qasper"]
+    ordered = app_module.ordered_tables([Path(f"{n}.md") for n in names])
+    assert [p.stem for p in ordered] == ["m1", "qasper", "m4", "ablation", "data", "zzz_new"]

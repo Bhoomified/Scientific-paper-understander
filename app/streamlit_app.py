@@ -175,8 +175,17 @@ def render_card(card: Card, paragraphs: list[Paragraph]) -> None:
         st.markdown(paragraph_html(p, p.id in cited), unsafe_allow_html=True)
 
 
+TABLE_ORDER = ["m1", "m2", "qasper", "m4", "m3", "e2e", "ablation", "stats", "data"]
+
+
+def ordered_tables(paths: list[Path]) -> list[Path]:
+    """Main results first (in report order); unknown tables keep alphabetical order at the end."""
+    rank = {name: i for i, name in enumerate(TABLE_ORDER)}
+    return sorted(paths, key=lambda p: (rank.get(p.stem, len(rank)), p.stem))
+
+
 def render_evaluation() -> None:
-    tables = sorted((ROOT / "results" / "tables").glob("*.md"))
+    tables = ordered_tables(list((ROOT / "results" / "tables").glob("*.md")))
     figures = sorted((ROOT / "results" / "figures").glob("*.png"))
     if not tables and not figures:
         st.info("No results yet: run `make experiments-tiny` and `make figures`.")
