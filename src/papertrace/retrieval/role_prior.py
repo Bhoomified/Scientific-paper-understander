@@ -15,8 +15,10 @@ from papertrace.common.schema import ROLES
 
 
 class RolePrior:
-    def __init__(self, table: Mapping[str, Mapping[str, float]] | None = None, roles=ROLES, floor: float = 1e-4):
+    def __init__(self, table: Mapping[str, Mapping[str, float]] | None = None, roles=ROLES, floor: float = 1e-4,
+                 lam: float | None = None):
         self.roles = tuple(roles)
+        self.lam = lam  # dev-tuned weight, stored with the table when known
         self.table = {f: dict(d) for f, d in (table or {}).items()}
         self.floor = floor
 
@@ -47,9 +49,9 @@ class RolePrior:
         return math.log(max(self.floor, sum(dist[r] * float(role_probs.get(r, 0.0)) for r in self.roles)))
 
     def save(self, path: str | Path) -> None:
-        write_json(path, {"roles": list(self.roles), "table": self.table})
+        write_json(path, {"roles": list(self.roles), "table": self.table, "lambda": self.lam})
 
     @classmethod
     def load(cls, path: str | Path) -> RolePrior:
         d = read_json(path)
-        return cls(d["table"], d["roles"])
+        return cls(d["table"], d["roles"], lam=d.get("lambda"))

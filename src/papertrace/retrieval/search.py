@@ -110,4 +110,7 @@ def load_retriever(cfg: dict) -> Retriever:
         if not path.exists():
             raise FileNotFoundError(f"role prior not found: {path} (train M2 or set role_prior: false)")
         prior = RolePrior.load(path)
-    return Retriever(scorer, prior, float(cfg.get("lambda", 0.0)) if prior else 0.0, float(cfg.get("tau", 0.05)))
+    lam = 0.0
+    if prior is not None:
+        lam = prior.lam if prior.lam is not None else float(cfg.get("lambda", 0.0))
+    return Retriever(scorer, prior, lam, float(cfg.get("tau", 0.05)))
