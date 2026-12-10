@@ -161,7 +161,19 @@ call it, and each component is selected by `configs/pipeline.yaml`.
 
 ### 9.1 M1: hierarchical role classifier *(Owner: Bhoomi)*
 
-*(Chapter owner: Bhoomi. Written in a following commit.)*
+For a document (abstract or paragraph) with sentences $s_1..s_m$, each sentence is encoded and mean-pooled:
+
+$$ \mathbf{u}_i = \frac{1}{|s_i|}\sum_{t \in s_i} \mathbf{h}_{i,t}, \qquad \mathbf{h}_{i,\cdot} = \text{Enc}(s_i) $$
+
+with Enc = SciBERT (768-d, full) or embedding(128) + BiLSTM(128 per direction) (tiny). A context BiLSTM (256 per
+direction) runs over $\mathbf{u}_1..\mathbf{u}_m$, followed by dropout 0.1 and a linear layer:
+
+$$ \mathbf{z}_i = W\,\text{Dropout}(\text{BiLSTM}(\mathbf{u}_{1:m})_i) + \mathbf{b}, \qquad
+\mathcal{L}_{M1} = -\frac{1}{\sum_i w_{y_i}}\sum_i w_{y_i} \log \text{softmax}(\mathbf{z}_i)_{y_i}, \qquad
+w_c \propto \frac{1}{\sqrt{\text{freq}_c}} $$
+
+The ablation removes the context BiLSTM ($\mathbf{z}_i = W\,\text{Dropout}(\mathbf{u}_i)$). A paragraph's role
+distribution is the mean of its sentences' softmax outputs.
 
 ### 9.2 M2: bi-encoder with role prior *(Owner: Srinidhi)*
 
@@ -186,11 +198,63 @@ Training: paged AdamW 8-bit, learning rate 2e-4 with cosine decay and 3% warmup,
 
 ## 10. Datasets
 
-*(Chapter owner: Bhoomi. Written in a following commit.)*
+*(Owner: Bhoomi)* Sources, licences and download commands: [data/README.md](../data/README.md).
+
+| Dataset | Content | Used for |
+|---|---|---|
+| CSAbstruct | CS abstracts, sentence roles (5 labels), official train/dev/test | M1 |
+| SciTLDR-A / AIC / FullText | CS papers (OpenReview) with author and peer-review TLDRs; source sentences with oracle labels | M3 TLDR SFT; M2 and M4 offline proxies; end-to-end text |
+| QASPER v0.3 | NLP papers, questions, answers, evidence paragraphs | M2 full, role prior, M3 QA SFT |
+| SciFact | scientific claims with SUPPORT / CONTRADICT evidence in abstracts | M4 full |
+| LimGen | limitations of papers | not obtained (unreachable) |
+
+Statistics below are computed by `scripts/dataset_stats.py` with the same loaders the models use, after leakage
+exclusion (`results/leakage_report.json` lists what was removed).
+
+<!-- RESULTS:data -->
+**Datasets as loaded (after leakage exclusion)**
+
+| Dataset | Statistic | Train | Dev | Test |
+|---|---|---|---|---|
+| CSAbstruct | abstracts | 1,642 | 289 | 226 |
+| CSAbstruct | sentences | 11,175 | 1,984 | 1,349 |
+| CSAbstruct | sentences per abstract | 6.81 | 6.87 | 5.97 |
+| CSAbstruct | share background | 0.318 | 0.337 | 0.365 |
+| CSAbstruct | share objective | 0.118 | 0.118 | 0.115 |
+| CSAbstruct | share method | 0.319 | 0.307 | 0.312 |
+| CSAbstruct | share result | 0.214 | 0.205 | 0.162 |
+| CSAbstruct | share other | 0.0309 | 0.0328 | 0.0452 |
+| SciTLDR-A | papers | 1,992 | 619 | 618 |
+| SciTLDR-A | TLDRs per paper | 1 | 2.35 | 3.18 |
+| SciTLDR-A | words per TLDR | 21 | 23.9 | 22.4 |
+| SciTLDR-AIC | proxy queries | 1,982 | 615 | 618 |
+| SciTLDR-AIC | candidate sentences per query | 40.1 | 39.2 | 40.2 |
+| QASPER | papers with evidence questions | 822 | 276 | 408 |
+| QASPER | questions with paragraph evidence | 2,097 | 888 | 1,309 |
+| QASPER | candidate paragraphs per question | 53.8 | 46.1 | 47.2 |
+| QASPER | share with multi-paragraph evidence | 0.326 | 0.453 | 0.579 |
+| SciFact | claim-evidence pairs | 1,129 | 128 | 450 |
+| SciFact | share supported | 0.498 | 0.422 | 0.48 |
+<!-- /RESULTS:data -->
 
 ## 11. Preprocessing
 
-*(Chapter owner: Bhoomi. Written in a following commit.)*
+*(Owner: Bhoomi)*
+
+* **PDF parsing.** PyMuPDF text blocks with font statistics: the dominant size is body text; short larger or bold
+  lines without final punctuation (or numbered like "3.1 Results") are headings; blocks repeated at page edges on at
+  least half the pages are running headers/footers; page numbers and small-type fragments are dropped; text after
+  "References" is dropped. Blocks that end mid-sentence are merged across columns and pages, fragments shorter than
+  40 characters join their neighbour, and paragraphs over 220 words are split at sentence boundaries. Ids `P1..Pn`
+  follow reading order. When a GROBID server is configured, its TEI output is used instead.
+* **Text.** NFKC normalisation, de-hyphenation across line breaks, a rule-based sentence splitter that respects
+  scientific abbreviations (e.g., et al., Fig., Eq.), and a word tokenizer that keeps numbers like `93.5%` intact.
+* **Vocabulary (tiny).** Built from training text only, min frequency 2, capped at 20-30k types; ids 0-3 are
+  `[PAD] [UNK] [CLS] [SEP]`.
+* **Leakage.** Papers keyed by id and normalised title (abstract/claim text where no id exists) across all datasets;
+  duplicates are removed from train/dev, never from test (Section 15).
+* **Synthetic errors (M4).** From each training TLDR: number change, entity swap with names harvested from *other
+  training* papers, negation insertion, comparative flip, and pairing with another paper's TLDR.
 
 ## 12. Implementation
 
@@ -253,7 +317,24 @@ overrides. 100+ unit and integration tests run offline on CPU ([TESTING.md](TEST
 
 ## 19. Limitations
 
-*(Chapter owner: Bhoomi. Written in a following commit.)*
+*(Owner: Bhoomi)*
+
+* **No GPU results.** M1-M4 full models, M3 fine-tuning and every end-to-end hypothesis test are planned only. The
+  tiny models are much weaker than pretrained encoders and their numbers must not be read as estimates of the full
+  system.
+* **Proxy tasks.** M2 and M4 tiny are evaluated on SciTLDR-derived proxies (TLDR→oracle sentence; TLDR vs abstract
+  with synthetic errors). Synthetic perturbations are easier and more regular than real generation errors; claims
+  produced by an LLM can be unsupported in subtler ways (over-generalisation, merged facts).
+* **Role transfer.** M1 is trained on abstract sentences and applied to full-paper paragraphs; the distribution shift
+  is not measured until the planned annotated set exists.
+* **Verifier as gatekeeper.** A false negative hides a correct claim; a false positive shows an unsupported one with
+  a "verified" badge. The threshold trades the two on dev data that differs from real generated claims.
+* **PDF parsing.** Heuristic layout analysis fails on unusual templates, tables, equations and scanned PDFs; GROBID
+  is optional. Figures and tables are not read.
+* **Data obtained.** LimGen, Hugging Face Hub weights and arXiv were not reachable in the build environment
+  (`data/raw/download_report.json`, [DECISIONS.md](DECISIONS.md)); stated limitations are generated without LimGen
+  supervision for now.
+* **Scope.** English CS papers only; one paper at a time; no cross-paper synthesis.
 
 ## 20. Future scope
 
