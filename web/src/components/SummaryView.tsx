@@ -25,7 +25,7 @@ export function SummaryView({ s }: { s: SummaryResult }) {
       {s.key_numbers.length > 0 && (
         <section aria-labelledby="numbers">
           <h2 id="numbers" className="mb-3 text-sm font-semibold">Key numbers</h2>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(14rem,1fr))]">
             {s.key_numbers.map((n, i) => (
               <div key={i} className="card flex flex-col gap-2 p-4">
                 <span className="text-2xl font-semibold tabular-nums tracking-tight">{n.value}</span>

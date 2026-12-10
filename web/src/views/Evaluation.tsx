@@ -19,7 +19,7 @@ export function TableView({ table }: { table: ResultTable }) {
           <thead className="bg-surface-2"><tr>{table.columns.map((c) => <th key={c} scope="col" className="whitespace-nowrap px-3 py-2 font-medium">{c}</th>)}</tr></thead>
           <tbody>{table.rows.map((r, i) => (
             <tr key={i} className="border-t border-border">{r.map((c, j) => j === 0
-              ? <th key={j} scope="row" className="px-3 py-1.5 font-medium">{c}</th>
+              ? <th key={j} scope="row" className="min-w-44 px-3 py-1.5 font-medium">{c}</th>
               : <td key={j} className="whitespace-nowrap px-3 py-1.5 tabular-nums">{c}</td>)}</tr>
           ))}</tbody>
         </table>
@@ -49,7 +49,8 @@ function CardChart({ card }: { card: ResultCard }) {
           <YAxis domain={[0, 1]} tick={{ fill: "var(--color-muted)", fontSize: 11 }} axisLine={false} tickLine={false} width={32} />
           <Tooltip cursor={{ fill: "var(--color-surface-2)" }} formatter={(v) => Number(v).toFixed(3)}
             contentStyle={{ background: "var(--color-surface)", border: "1px solid var(--color-border)", borderRadius: 10, color: "var(--color-fg)" }} />
-          <Legend wrapperStyle={{ fontSize: 11, color: "var(--color-fg)" }} iconType="square" />
+          <Legend wrapperStyle={{ fontSize: 11 }} iconType="square"
+            formatter={(value: string) => <span className="text-fg">{value}</span>} />
           {series.map((s, i) => (
             <Bar key={s.model} dataKey={s.model} name={s.label} fill={SERIES[i]} radius={[4, 4, 0, 0]} isAnimationActive={false}>
               <ErrorBar dataKey={`${s.model}_std`} width={3} stroke="var(--color-fg)" strokeOpacity={0.5} />
