@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import re
+import unicodedata
 from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
@@ -190,7 +191,8 @@ def extract_metadata(source: str | Path | bytes) -> dict:
     if blocks and (len(title) < 8 or title.lower().startswith(("microsoft word", "untitled", "arxiv"))):
         title, first_authors = _title_from_blocks(blocks)
         authors = authors or first_authors
-    return {"title": re.sub(r"\s+", " ", title).strip(), "authors": re.sub(r"\s+", " ", authors).strip()}
+    norm = lambda t: re.sub(r"\s+", " ", unicodedata.normalize("NFKC", t)).strip()  # noqa: E731
+    return {"title": norm(title), "authors": norm(authors)}
 
 
 def parse_document(source: str | Path | bytes, grobid_url: str | None = None, **kwargs) -> list[Paragraph]:
