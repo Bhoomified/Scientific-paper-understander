@@ -27,7 +27,7 @@ from pydantic import BaseModel, Field
 from papertrace import __version__
 from papertrace.api.components import describe_components, ollama_models
 from papertrace.api.results import RESULTS_DIR, load_results
-from papertrace.common.config import PROJECT_ROOT
+from papertrace.common.config import PROJECT_ROOT, resolve_path
 from papertrace.common.logging import get_logger
 from papertrace.common.schema import Answer, Card, LevelResult, PaperMap, Paragraph
 from papertrace.generation.profile import PRESET_LABELS, PRESETS, TOPICS, ReaderProfile
@@ -128,6 +128,12 @@ def _config(choices: Choices) -> dict:
                                  ollama_model=choices.ollama_model)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    roles = cfg.get("roles", {})
+    if roles.get("enabled", True) and not (resolve_path(roles["checkpoint"]) / "model.pt").exists():
+        # Without M1 the paper still has no roles: run without them (the role prior is then switched off with a
+        # note) instead of refusing every request. BM25, the lexical verifier and the extractive baseline need
+        # no checkpoint at all.
+        cfg["roles"] = {**roles, "enabled": False}
     return cfg
 
 

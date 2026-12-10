@@ -238,3 +238,28 @@ def test_built_web_app_is_served_with_spa_fallback(tmp_path):
     finally:
         api.app = original
     assert not api.mount_web(tmp_path / "missing")
+
+
+def test_explain_runs_without_any_checkpoint_using_baselines(monkeypatch, tmp_path, sample_pdf):
+    """With no checkpoints (a fresh clone, or CI) the extractive baseline, BM25 and the lexical verifier still
+    explain a paper: M1 is switched off instead of failing the request."""
+    cfg = load_config(api.CONFIG_PATH)
+    for block in ("roles", "retriever", "verifier"):
+        cfg[block]["checkpoint"] = str(tmp_path / f"missing_{block}")
+    cfg["retriever"]["role_prior_path"] = str(tmp_path / "missing.json")
+    cfg["verifier"]["lexical_threshold_path"] = str(tmp_path / "missing_threshold.json")
+    monkeypatch.setattr(orch, "load_pipeline_config", lambda path=None: json.loads(json.dumps(cfg)))
+    monkeypatch.setattr(api, "CACHE", ResultCache(tmp_path / "cache"))
+    api.STORE.items.clear()
+    client = TestClient(api.app)
+    pid = _upload(client, sample_pdf)["paper_id"]
+    body = {"paper_id": pid, "level": "summary", "components": {
+        "generator": "extractive", "retriever": "bm25", "role_prior": True, "verifier": "lexical"}}
+    r = client.post("/explain", json=body)
+    assert r.status_code == 200, r.text
+    result = r.json()
+    assert result["summary"]["tldr"]["cites"]
+    assert "role prior disabled because M1 roles are off" in result["meta"]["notes"]
+    body["components"]["retriever"] = "m2"
+    r = client.post("/explain", json=body)
+    assert r.status_code == 503 and "make train-tiny" in r.json()["detail"]
