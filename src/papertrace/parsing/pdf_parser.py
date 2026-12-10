@@ -72,9 +72,12 @@ def _blocks(doc: fitz.Document) -> list[dict]:
                     text = text[:-1] + ln
                 else:
                     text = f"{text} {ln}" if text else ln
-            y0, y1 = block["bbox"][1], block["bbox"][3]
+            x0, y0, x1, y1 = block["bbox"]
+            width = page.rect.width or 1.0
+            box = [page_no, round(x0 / width, 4), round(y0 / height, 4), round(x1 / width, 4), round(y1 / height, 4)]
             out.append({"page": page_no, "text": text.strip(), "size": Counter(sizes).most_common(1)[0][0] if sizes else 0,
-                        "bold": chars > 0 and bold_chars / chars > 0.6, "top": y0 / height, "bottom": y1 / height})
+                        "bold": chars > 0 and bold_chars / chars > 0.6, "top": y0 / height, "bottom": y1 / height,
+                        "box": box})
     return out
 
 
@@ -139,11 +142,55 @@ def parse_pdf(source: str | Path | bytes, include_references: bool = False, min_
             continue
         if not caption and b["size"] < body_size - 1.5 and len(text) < 200:
             continue  # footnotes and affiliations in small type (captions are kept: results often live there)
-        raws.append(RawParagraph(section, b["page"], text, "caption" if caption else "text"))
+        raws.append(RawParagraph(section, b["page"], text, "caption" if caption else "text", [b["box"]]))
     paragraphs = finalize_paragraphs(raws, min_chars=min_chars, max_words=max_words)
     if not paragraphs:
         raise PDFParseError("no paragraphs could be recovered from the PDF")
     return paragraphs
+
+
+_AFFILIATION = re.compile(r"universit|institut|school|department|laborator|\\blab\\b|college|@|inc\\.|corporation|research\\b",
+                          re.I)
+
+
+def _title_from_blocks(blocks: Sequence[dict]) -> tuple[str, str]:
+    """Largest consecutive text at the top of page 1 is the title; same-size lines right below it the authors."""
+    top = [b for b in blocks if b["top"] < 0.45 and 4 <= len(b["text"]) <= 250
+           and b["box"][3] - b["box"][1] > 0.15 and not b["text"].lower().startswith("arxiv:")]
+    if not top:
+        return "", ""
+    order = sorted(top, key=lambda b: b["top"])
+    size = max(b["size"] for b in order)
+    start = next(i for i, b in enumerate(order) if b["size"] == size)
+    i, title_parts = start, []
+    while i < len(order) and order[i]["size"] == size:
+        title_parts.append(order[i]["text"])
+        i += 1
+    author_parts: list[str] = []
+    if i < len(order):
+        author_size = order[i]["size"]
+        while (i < len(order) and order[i]["size"] == author_size and not _AFFILIATION.search(order[i]["text"])
+               and not order[i]["text"].lower().startswith("abstract") and len(author_parts) < 3):
+            author_parts.append(order[i]["text"])
+            i += 1
+    authors = re.sub(r"[♣♦♠♥∗*†‡§¶]|(?<=[a-z])\d+", "", " ".join(author_parts))
+    return " ".join(title_parts), authors
+
+
+def extract_metadata(source: str | Path | bytes) -> dict:
+    """Title and author line of a paper: PDF metadata when present, else the largest text on page 1."""
+    doc = _open(source)
+    try:
+        meta_title = (doc.metadata or {}).get("title", "") or ""
+        meta_author = (doc.metadata or {}).get("author", "") or ""
+        blocks = [b for b in _blocks(doc) if b["page"] == 1] if doc.page_count else []
+    finally:
+        doc.close()
+    title, authors = meta_title.strip(), meta_author.strip()
+    if blocks and (len(title) < 8 or title.lower().startswith(("microsoft word", "untitled", "arxiv"))):
+        title, first_authors = _title_from_blocks(blocks)
+        authors = authors or first_authors
+    return {"title": re.sub(r"\s+", " ", title).strip(), "authors": re.sub(r"\s+", " ", authors).strip()}
 
 
 def parse_document(source: str | Path | bytes, grobid_url: str | None = None, **kwargs) -> list[Paragraph]:

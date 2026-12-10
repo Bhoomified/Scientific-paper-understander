@@ -19,6 +19,7 @@ class Paragraph(BaseModel):
     page: int = 0
     text: str
     role_probs: dict[str, float] | None = None
+    boxes: list[list[float]] = Field(default_factory=list)  # [page, x0, y0, x1, y1] normalised; from the PDF parser
 
     @field_validator("text")
     @classmethod
