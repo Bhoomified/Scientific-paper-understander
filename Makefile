@@ -25,6 +25,8 @@ train-tiny:
 	$(PYTHON) -m papertrace.roles.train --config configs/m1_tiny.yaml $(if $(SUBSET),--subset $(SUBSET))
 	$(PYTHON) -m papertrace.retrieval.train --config configs/m2_tiny.yaml $(if $(SUBSET),--subset $(SUBSET))
 	$(PYTHON) -m papertrace.verification.train --config configs/m4_tiny.yaml $(if $(SUBSET),--subset $(SUBSET))
+	$(PYTHON) -m papertrace.retrieval.fit_prior --m1 checkpoints/m1_tiny --m2 checkpoints/m2_tiny $(if $(SUBSET),--subset $(SUBSET))
+	$(PYTHON) -m papertrace.verification.calibrate --config configs/m4_tiny.yaml $(if $(SUBSET),--subset $(SUBSET))
 
 experiments-tiny:
 	$(PYTHON) scripts/run_experiments.py --seeds $(SEEDS) $(if $(SUBSET),--subset $(SUBSET))
