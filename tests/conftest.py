@@ -87,3 +87,40 @@ def tiny_hf_dir(tmp_path_factory):
                      intermediate_size=37, max_position_embeddings=128)
     BertModel(cfg).save_pretrained(d)
     return d
+
+
+SCITLDR_PAPERS = [
+    ("p1", "TraceNet verifies generated claims against cited paragraphs.",
+     ["Summaries of papers often contain unsupported statements.",
+      "We propose TraceNet, which verifies generated claims against cited paragraphs.",
+      "TraceNet uses a cross-encoder verifier.", "Experiments show gains of 5 points on QASPER."]),
+    ("p2", "A role-aware retriever improves evidence recall for paper questions.",
+     ["Question answering over full papers is hard.", "Evidence is spread across sections.",
+      "We introduce a role-aware retriever that improves evidence recall.", "Recall@10 rises on QASPER."]),
+    ("p3", "Contrastive pretraining of sentence encoders helps scientific search.",
+     ["Scientific search needs good sentence vectors.", "We study contrastive pretraining of sentence encoders.",
+      "It helps scientific search across domains.", "Code is released."]),
+    ("p4", "Synthetic errors train verifiers that catch number and negation mistakes.",
+     ["Verifiers trained on news miss errors in science.", "Accuracy improved to 81 percent.",
+      "We create synthetic errors such as number changes and negations to train verifiers.", "We thank reviewers."]),
+]
+
+
+def _scitldr_row(pid, tldr, sents, oracle):
+    return {"paper_id": pid, "title": f"Paper {pid}", "target": [tldr], "source": sents,
+            "source_labels": [int(i == oracle) for i in range(len(sents))], "rouge_scores": [0.0] * len(sents)}
+
+
+@pytest.fixture(scope="session")
+def tiny_scitldr(tmp_path_factory):
+    """SciTLDR-style splits; the oracle sentence is the one paraphrasing the TLDR."""
+    import json
+
+    root = tmp_path_factory.mktemp("scitldr")
+    oracle = {"p1": 1, "p2": 2, "p3": 1, "p4": 2}
+    rows = [_scitldr_row(pid, t, s, oracle[pid]) for pid, t, s in SCITLDR_PAPERS]
+    for split, idx in (("train", [0, 1, 2, 3, 0, 1, 2, 3]), ("dev", [0, 1, 2, 3]), ("test", [0, 1, 2, 3])):
+        with (root / f"{split}.jsonl").open("w") as fh:
+            for i in idx:
+                fh.write(json.dumps(rows[i]) + "\n")
+    return root
