@@ -33,8 +33,11 @@ def test_review_returns_the_csv_values():
     assert next(c for c in body["confusion"] if c["variant"] == "tiny_context")["matrix"] == cm["matrix"]
     assert len(body["curves"]) == len(list((RESULTS / "curves").glob("m1_*.csv")))
     # Published results are micro-F1 on CSAbstruct, with their source.
-    assert all(p["metric"] == "micro-F1" and "1909.04054" in p["source"] for p in body["published"])
-    assert max(p["score"] for p in body["published"]) == 83.1
+    comparable = [p for p in body["published"] if p["comparable"]]
+    assert comparable and all(p["metric"] == "micro-F1" and "1909.04054" in p["source"] for p in comparable)
+    assert max(p["score"] for p in comparable) == 83.1
+    others = [p for p in body["published"] if not p["comparable"]]
+    assert all(p["note"] and "CSAbstruct" not in p["dataset"] for p in others)
 
 
 def test_analysis_is_computed_from_the_numbers():

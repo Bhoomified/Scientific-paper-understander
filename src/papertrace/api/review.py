@@ -42,6 +42,17 @@ PUBLISHED_M1 = [
      "score": 78.5},
 ]
 PUBLISHED_SOURCE = "Cohan et al., EMNLP 2019, Table 3 (arXiv:1909.04054)"
+# Shown to illustrate the comparison rule: a result on a different dataset is listed but marked not comparable.
+# Quoted from Lan, Zheng, Ming and Kilicoglu, "Multi-label Sequential Sentence Classification via Large Language
+# Model", Findings of EMNLP 2024 (arXiv:2411.15623), Section 5: "CS-ABSTRACT: 0.768" micro-F1.
+NOT_COMPARABLE_M1 = [
+    {"method": "LLM-SSC (Lan et al., 2024)", "model_type": "Fine-tuned large language model that generates the "
+     "label of each sentence", "dataset": "CS-Abstracts (Gonçalves et al., 2020), 654 abstracts",
+     "score": 76.8, "source": "Lan et al., Findings of EMNLP 2024, Section 5 (arXiv:2411.15623)",
+     "url": "https://arxiv.org/abs/2411.15623", "comparable": False,
+     "note": "Different dataset: CS-Abstracts is not CSAbstruct (other abstracts, other label set, no shared test "
+             "split)."},
+]
 
 # Contributions as listed in Section 1 of the paper (arXiv:1909.04054v2), paraphrased.
 CONTRIBUTIONS = [
@@ -144,6 +155,7 @@ class Published(BaseModel):
     source: str = PUBLISHED_SOURCE
     url: str = PAPER_URL
     comparable: bool = True
+    note: str = ""
 
 
 class ClassGain(BaseModel):
@@ -323,7 +335,7 @@ def load_m1_review(results_dir: Path | None = None, configs_dir: Path | None = N
     need = {"summary": results_dir / "m1_roles_summary.csv", "runs": results_dir / "m1_roles_runs.csv"}
     missing = [str(p.relative_to(results_dir.parent)) if p.is_relative_to(results_dir.parent) else str(p)
                for p in need.values() if not p.is_file()]
-    review = M1Review(available=not missing, missing=missing, published=[Published(**p) for p in PUBLISHED_M1],
+    review = M1Review(available=not missing, missing=missing, published=[Published(**p) for p in PUBLISHED_M1 + NOT_COMPARABLE_M1],
                       contributions=CONTRIBUTIONS, dataset=DATASET_FACTS, checkpoint=str(ckpt),
                       checkpoint_available=(ckpt / "model.pt").is_file())
     if (configs_dir / "m1_tiny.yaml").is_file():
