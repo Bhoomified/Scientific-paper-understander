@@ -27,9 +27,11 @@ from pydantic import BaseModel, Field
 from papertrace import __version__
 from papertrace.api.components import describe_components, ollama_models
 from papertrace.api.results import RESULTS_DIR, load_results
+from papertrace.api.review import M1Review, load_m1_review
 from papertrace.common.config import PROJECT_ROOT, resolve_path
 from papertrace.common.logging import get_logger
 from papertrace.common.schema import Answer, Card, LevelResult, PaperMap, Paragraph
+from papertrace.common.text import split_sentences
 from papertrace.generation.profile import PRESET_LABELS, PRESETS, TOPICS, ReaderProfile
 from papertrace.parsing.pdf_parser import PDFParseError, extract_metadata, parse_document
 from papertrace.pipeline import orchestrator as orch
@@ -114,6 +116,29 @@ class ExplainRequest(BaseModel):
     profile: ReaderProfile = Field(default_factory=lambda: PRESETS["our_course"].model_copy())
     components: Choices = Field(default_factory=Choices)
     refresh: bool = False
+
+
+MAX_ROLE_SENTENCES = 40
+
+
+class RolePredictRequest(BaseModel):
+    """Sentences of one abstract or paragraph (they are classified together, as context), or a text to split."""
+
+    sentences: list[str] | None = Field(default=None, max_length=MAX_ROLE_SENTENCES)
+    text: str | None = Field(default=None, max_length=8000)
+
+
+class RolePrediction(BaseModel):
+    sentence: str
+    label: str
+    probs: dict[str, float]
+
+
+class RolePredictResponse(BaseModel):
+    labels: list[str]
+    predictions: list[RolePrediction]
+    checkpoint: str
+    note: str = "live prediction of the trained M1 checkpoint"
 
 
 class ArxivRequest(BaseModel):
@@ -234,6 +259,56 @@ def profiles() -> dict:
 def results() -> dict:
     """Evaluation tables and chart series from results/ (tiny CPU runs)."""
     return load_results()
+
+
+@router.get("/review/m1", response_model=M1Review)
+def review_m1() -> M1Review:
+    """Everything the M1 review page shows, parsed from results/, configs/ and the CSAbstruct files."""
+    roles_cfg = orch.load_pipeline_config(CONFIG_PATH).get("roles", {})
+    return load_m1_review(checkpoint=roles_cfg.get("checkpoint", "checkpoints/m1_tiny"))
+
+
+_ROLE_PREDICTORS: dict[str, object] = {}
+
+
+def _role_predictor():
+    roles_cfg = orch.load_pipeline_config(CONFIG_PATH).get("roles", {})
+    path = resolve_path(roles_cfg.get("checkpoint", "checkpoints/m1_tiny"))
+    if not (path / "model.pt").is_file():
+        raise HTTPException(status_code=503, detail=f"Model not loaded: no M1 checkpoint at {path}. "
+                                                    "Run `make train-tiny` to create it.")
+    key = str(path)
+    if key not in _ROLE_PREDICTORS:
+        from papertrace.roles.predict import RolePredictor
+
+        _ROLE_PREDICTORS[key] = RolePredictor.load(path)
+    return _ROLE_PREDICTORS[key], path
+
+
+@router.post("/roles/predict", response_model=RolePredictResponse)
+def roles_predict(req: RolePredictRequest) -> RolePredictResponse:
+    """Role probabilities for each sentence from the trained M1 checkpoint (never a stored or invented answer)."""
+    sentences = [s.strip() for s in (req.sentences or []) if s and s.strip()]
+    if not sentences and req.text:
+        sentences = split_sentences(req.text)
+    if not sentences:
+        raise HTTPException(status_code=422, detail="give at least one sentence (sentences or text)")
+    if len(sentences) > MAX_ROLE_SENTENCES:
+        raise HTTPException(status_code=422, detail=f"at most {MAX_ROLE_SENTENCES} sentences per request")
+    if any(len(s) > 2000 for s in sentences):
+        raise HTTPException(status_code=422, detail="each sentence must be at most 2000 characters")
+    predictor, path = _role_predictor()
+    probs = predictor.predict_sentences([sentences])[0]
+    labels = list(predictor.labels)
+    preds = []
+    for sent, row in zip(sentences, probs, strict=True):
+        p = {lab: float(v) for lab, v in zip(labels, row, strict=True)}
+        preds.append(RolePrediction(sentence=sent, label=max(p, key=p.get), probs=p))
+    try:
+        shown = str(path.relative_to(PROJECT_ROOT))
+    except ValueError:
+        shown = str(path)
+    return RolePredictResponse(labels=labels, predictions=preds, checkpoint=shown)
 
 
 @router.get("/results/figures/{name}")
