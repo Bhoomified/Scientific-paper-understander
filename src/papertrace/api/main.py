@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Literal
 
 import requests
-from fastapi import APIRouter, FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import APIRouter, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -435,6 +435,9 @@ app.include_router(router)
 app.include_router(router, prefix="/api")
 
 
+_NOT_PAGES = ("/api/", "/assets/", "/docs", "/redoc", "/openapi.json")
+
+
 def mount_web(dist: Path = WEB_DIST) -> bool:
     """Serve the built web app (``make web-build``) at ``/`` with a single-page-app fallback."""
     index = dist / "index.html"
@@ -442,6 +445,18 @@ def mount_web(dist: Path = WEB_DIST) -> bool:
         return False
     if (dist / "assets").is_dir():
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+
+    @app.middleware("http")
+    async def browser_navigation(request: Request, call_next):
+        # The API is also mounted at "/", so a page URL such as /review/m1 matches an API route.
+        # A browser navigating there asks for HTML: give it the app; API clients ask for JSON.
+        path = request.url.path
+        if (request.method == "GET" and "text/html" in request.headers.get("accept", "")
+                and not path.startswith(_NOT_PAGES)):
+            target = (dist / path.lstrip("/")).resolve()
+            if not (target.is_file() and dist.resolve() in target.parents):
+                return FileResponse(index)
+        return await call_next(request)
 
     @app.get("/{path:path}", include_in_schema=False)
     def spa(path: str) -> FileResponse:
