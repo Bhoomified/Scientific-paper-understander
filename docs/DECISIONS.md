@@ -90,3 +90,62 @@ done in the build session and what to do instead.
   (rendered PDFs) go to `results/raw/`, which is git-ignored.
 * Commit authorship: all commits were made by the person running the build session; ownership of each module is
   documented in docs/CONTRIBUTIONS.md and not encoded as git authorship.
+
+## Version 2: explanation levels and the web app
+
+* **v1 demo page removed.** The v2 plan first kept the v1 Python demo page as a legacy debug view; the team then asked to
+  remove it. Everything it did moved to the web app and the API: component choices (Settings drawer, backed by
+  `GET /components`), results tables and figures (Evaluation page, backed by `GET /results`) and the card download
+  with its cited paragraphs (Export, Markdown or JSON). `make app` is now the same as `make demo`.
+* **Levels reuse the orchestrator.** `pipeline/levels.py` calls the orchestrator's components, retriever search and
+  claim check (verify, rewrite once, withhold); only the prompts, schemas and two code checks are new. Most level
+  parts (e.g. "method", "results") reuse a card field's query and role prior, so M2's role prior is used as for
+  the card; the glossary and the visual parts have their own queries.
+* **Number check.** A value is kept only if the same number occurs in a cited paragraph, with digit boundaries
+  (`68.4` does not match `168.4`, `68.41` or `6.84`) and an optional `%`. This is stricter than asking M4, which
+  was trained on synthetic number changes but can still miss them.
+* **Analogy anchoring.** `maps_to` must cover at least 60% of the content words of a verified statement in the same
+  section; otherwise the analogy is dropped with a note. The threshold was chosen on the unit-test cases, not tuned
+  on data. With the verifier off nothing is verified, so analogies are hidden.
+* **Visual outputs are data, not drawing code.** M3 returns steps, numbers and concept edges as JSON validated by
+  pydantic; the web app draws them with React Flow and Recharts. No Mermaid or SVG text from the model is rendered.
+* **Result cache.** The repository had no cache before v2, so we added a small JSON-file cache
+  (`pipeline/cache.py`, default `cache/levels/`, git-ignored, `PAPERTRACE_CACHE_DIR` to move it). The key is a hash
+  of the PDF (or paragraph texts), the level, the profile and the resolved components and settings. Errors are not
+  cached. SQLite was not needed for one process and a few hundred entries.
+* **Ollama as a generator choice.** "Ollama model" maps onto the existing zero-shot OpenAI-compatible variant with
+  `base_url = {PAPERTRACE_OLLAMA_URL}/v1` and the chosen model, so no new backend was written. The model list comes
+  live from Ollama's `/api/tags`.
+* **Missing checkpoints.** If M1's checkpoint is missing, the API runs without roles and drops the role prior with
+  a note instead of refusing every request; a missing M2 or M4 still gives 503 with the command that fixes it, and
+  the web app greys those options out. This lets a fresh clone (and CI) explain a paper with the extractive
+  baseline, BM25 and the lexical verifier.
+* **API prefix.** Routes answer under `/api` (used by the web app and the Vite proxy) and, for v1 compatibility,
+  without it.
+* **Streaming.** `POST /explain?stream=true` sends Server-Sent Events from a worker thread through a queue; the web
+  app reads them with `fetch` because `EventSource` cannot send a POST body.
+* **Sample papers.** Only CC BY papers are offered. `scripts/download_samples.py` checks the licence link on each
+  paper's arXiv page before downloading. The QASPER paper (arXiv:2105.03011, CC BY 4.0, 0.5 MB) is committed so that
+  the demo and the end-to-end test work offline; the other two are downloaded. This needed `arxiv.org` to be
+  reachable; the build environment's network allowlist was extended for it.
+* **Page boxes.** The parser now keeps each paragraph's normalised bounding boxes per page, so the PDF viewer can
+  highlight the exact cited paragraph. It also drops the vertical arXiv stamp, rejoins words hyphenated across text
+  blocks and reads the title and authors.
+* **Frontend stack.** React 19, Vite 8 and TypeScript 6, Tailwind CSS 4, shadcn/ui-style components, Framer Motion,
+  react-pdf (PDF.js), Recharts and React Flow (`@xyflow/react`), as named in the plan. Additions, each with a reason:
+  - Radix UI primitives (dialog, select, switch, toggle group, tabs, tooltip, collapsible): shadcn/ui components are
+    built on them; we wrote the few components we need in `web/src/components/ui/` instead of running the shadcn
+    CLI.
+  - `lucide-react` icons (the shadcn/ui icon set), and `clsx`, `tailwind-merge`, `class-variance-authority` (the
+    shadcn/ui `cn()` and variant helpers).
+  - `@fontsource-variable/inter`: Inter served from the app itself, so no font CDN is contacted.
+  - Not added: a router (three views; a small History-API router in `lib/router.ts`), a state library (one React
+    context), and a split-pane library (a small accessible splitter with keyboard support).
+  - Testing: Vitest, React Testing Library and jsdom for unit tests; `@playwright/test` for the end-to-end test.
+* **Role colours.** Five role colours (light and dark sets) were checked with a palette validator for lightness,
+  chroma, colour-vision-deficiency separation and contrast. Every role mark also carries a letter or icon and a
+  label, so colour is never the only cue.
+* **No real LLM in the build environment.** Ollama was not available where v2 was built, and Hugging Face was
+  blocked, so the deep and visual levels were exercised only with stub generators (unit tests) and a local stub
+  server that copies sentences from the prompt (manual UI check, not used for screenshots or numbers). A run with
+  `qwen3:4b` is the first thing to do before the demo.

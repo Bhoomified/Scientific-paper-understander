@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens. One accent (violet); the five M1 role colours are used everywhere (map, highlights, legend)
+   and are validated for colour-vision deficiency in both modes; every role swatch also carries a label/icon. */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 14px;
+
+  --color-bg: #f7f7f8;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1f1f3;
+  --color-border: #e4e4e7;
+  --color-fg: #191919;
+  --color-muted: #5f5f66;
+  --color-accent: #6a4ce2;
+  --color-accent-fg: #ffffff;
+  --color-accent-soft: #ece8fc;
+
+  --color-role-background: #257de0;
+  --color-role-objective: #f47230;
+  --color-role-method: #00b894;
+  --color-role-result: #f2a600;
+  --color-role-other: #8a8a8a;
+
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-series-3: #00b894;
+  --color-series-4: #f2a600;
+  --color-series-5: #ee7fac;
+
+  --color-good: #0a7f1d;
+  --color-warn: #a15c00;
+  --color-bad: #c62f30;
+}
+
+@layer base {
+  .dark {
+    --color-bg: #0f0f12;
+    --color-surface: #17171b;
+    --color-surface-2: #1f1f24;
+    --color-border: #2c2c33;
+    --color-fg: #efefef;
+    --color-muted: #a1a1aa;
+    --color-accent: #9887ef;
+    --color-accent-fg: #0f0f12;
+    --color-accent-soft: #2a2545;
+
+    --color-role-background: #338ced;
+    --color-role-objective: #e76624;
+    --color-role-method: #00a888;
+    --color-role-result: #d28e05;
+    --color-role-other: #7a7a7a;
+
+    --color-series-1: #338ced;
+    --color-series-2: #e76624;
+    --color-series-3: #00a888;
+    --color-series-4: #d28e05;
+    --color-series-5: #e24d8b;
+
+    --color-good: #3ccf55;
+    --color-warn: #fbb315;
+    --color-bad: #f07172;
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-[var(--radius-card)] border border-border bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.06),0_8px_24px_-12px_rgb(0_0_0/0.18)];
+  }
+  .hero-glow {
+    background: radial-gradient(60% 50% at 50% 0%, color-mix(in oklab, var(--color-accent) 22%, transparent), transparent);
+  }
+}
+
+/* React Flow and the PDF text layer follow the theme. */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-node-border-radius: 12px;
+}
+.react-pdf__Page__textContent {
+  user-select: text;
+}

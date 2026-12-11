@@ -154,8 +154,8 @@ flowchart LR
     M4 -->|fail twice| Withheld
 ```
 
-`pipeline/orchestrator.py` is the only module that wires models together; the FastAPI service and the Streamlit app
-call it, and each component is selected by `configs/pipeline.yaml`.
+`pipeline/orchestrator.py` is the only module that wires models together; the FastAPI service calls it (the web app
+talks only to the API), and each component is selected by `configs/pipeline.yaml`.
 
 ## 9. Detailed deep-learning architecture
 
@@ -277,29 +277,79 @@ exclusion (`results/leakage_report.json` lists what was removed).
 
 Python package `papertrace` (`src/` layout) with one sub-package per model plus `parsing`, `pipeline`, `api`;
 PyTorch for all models, Hugging Face Transformers/PEFT/bitsandbytes for full mode, scikit-learn and rank-bm25 for
-baselines, FastAPI and Streamlit for serving. Configuration is YAML with inheritance (`_base`) and command-line
+baselines, FastAPI for serving and a React + TypeScript web app as the interface. Configuration is YAML with inheritance (`_base`) and command-line
 overrides. 100+ unit and integration tests run offline on CPU ([TESTING.md](TESTING.md)); CI runs ruff and pytest.
 
 ### 12.1 Demo application *(Owner: Sneha)*
 
 The demo runs the real pipeline with the trained checkpoints in `checkpoints/`. It never shows stored or hard-coded
-outputs. It has two front ends over one orchestrator:
+outputs. It has one service over the orchestrator and one web interface over the service:
 
 * **FastAPI** (`src/papertrace/api/main.py`): `POST /papers` uploads a PDF and returns paragraphs with role
   distributions (413 above the size limit, 415 for a non-PDF, 422 when nothing can be parsed). `POST /card` takes
   a paper id and component choices and returns a card. `POST /ask` returns a cited, verified answer to a question.
   `GET /health` reports which components can be loaded. A missing checkpoint gives 503 with the command that
   creates it.
-* **Streamlit** (`app/streamlit_app.py`): upload a PDF or pick the bundled sample. The page shows the TLDR and the
-  card. Each claim has a badge (verified, rewritten, unverified), the verifier score and its paragraph ids. An
-  *Evidence* button highlights the cited paragraphs in the paper text, and each paragraph is tinted by its M1 role.
-  Withheld claims are listed in grey under "Could not verify". Sidebar toggles switch the generator (fine-tuned,
-  zero-shot, extractive baseline, auto), the retriever (M2 or BM25), the role prior and the verifier (M4, lexical
-  or off). These are the same switches as the API and `configs/pipeline.yaml`. An *Evaluation* tab renders the
-  tables and figures in `results/`. If no generative backend is configured, the extractive baseline runs and the
-  page says so. Setting `PAPERTRACE_API_URL` makes the app call the API instead of loading models itself.
+* **Web app** (`web/`, React + Vite + TypeScript, served by FastAPI): upload a PDF, enter an arXiv id or pick a
+  CC BY sample paper. The workspace shows the explanation on the left and the PDF on the right. Each claim has a
+  badge (Verified, Rewritten, Could not verify, Not checked), the verifier score on hover and citation chips;
+  clicking a chip highlights the cited paragraph in the PDF, coloured by its M1 role. Withheld claims are
+  collected in a "Could not verify" panel. The Settings drawer switches the generator (extractive baseline, an
+  Ollama model, the fine-tuned adapter when present), the retriever (M2 or BM25), the role prior and the verifier
+  (M4, lexical or off); these are the same switches as the API and `configs/pipeline.yaml`, and options that
+  cannot be loaded are greyed out with the reason. An Evaluation page renders the tables in `results/` through
+  `GET /results`, and Export downloads the explanation as Markdown or as JSON with the cited paragraphs. If no
+  generative backend is configured, the extractive baseline runs and the page says so. Section 12.2 describes the
+  explanation levels and reader profiles.
 
 How to run it, including with Ollama or the LoRA adapter, is in [DEMO.md](DEMO.md).
+
+### 12.2 Explanation levels and reader profiles *(Owner: Vaishnavi)*
+
+The card answers "what does the paper claim?". Readers asked us for more: a short overview, a slower walk-through
+in plain language, and pictures. Version 2 adds three **explanation levels**, all written by M3 from evidence that
+M2 retrieves with M1's role prior, and all checked by M4:
+
+* **Quick summary**: TLDR, five key points, up to four key numbers (`{value, meaning, cites}`) and one sentence on
+  who should read the paper.
+* **Deep explanation**: six sections (problem, idea, method, experiments, results, limitations), each with plain
+  statements that cite paragraphs, an optional analogy `{text, maps_to}` and a sentence on why it matters, plus a
+  glossary of terms whose definitions cite paragraphs.
+* **Visual**: structured data only, never drawing code. Method steps `{id, label, detail, cites, next}` become a
+  flowchart; numeric results `{metric, method, dataset, value, cites}` become a grouped bar chart; up to 12 concept
+  nodes with `uses / improves / compares with` edges become a concept map. The paper map (paragraphs coloured by
+  M1 role) and the claim-trust counts come from the pipeline, not from M3.
+
+Each level is a separate prompt (`generation/levels.py`) with its own pydantic schema. Decoding reuses the card's
+strict parse, repair and single regeneration. Every factual item (statements, key points, key numbers, glossary
+definitions, method steps and concept edges) goes through the same verify, rewrite-once and withhold loop as a
+card claim. Two further rules are enforced in code (`pipeline/levels.py`):
+
+1. A number is shown only if its string occurs in a paragraph it cites (`68.4` does not match `168.4` or `6.84`).
+   Values that fail are dropped from key numbers and from the results chart; if none pass, the chart says "No
+   numeric results could be verified".
+2. An analogy is not from the paper, so it is never marked verified. It is shown in a separate box labelled
+   "Teaching aid, not from the paper", and only if its `maps_to` concept names a statement of the same section that
+   the verifier accepted (at least 60% of the concept's content words). With the verifier off, analogies are hidden.
+
+The extractive baseline can produce only the quick summary (it copies sentences); the deep and visual levels need
+a generative backend. Without one, the app shows how to install Ollama and run `ollama pull qwen3:4b` instead of
+any text. Results are cached per paper hash, level, profile and components, so switching levels is instant after
+the first run.
+
+A **reader profile** has a level (beginner, undergraduate, researcher), the topics the reader already knows (for
+example CNNs, RNN/LSTM, Transformers, RAG, LoRA) plus free text, and a preferred style (more analogies, more
+technical detail, more visuals). It is stored in the browser and sent with each request. The prompt turns it into
+instructions: vocabulary for the level, no definitions for known topics, definitions for unknown ones the paper
+relies on, and analogies built on what the reader knows. The default preset, "Our course", describes our own
+background: undergraduate CS (AI) students who know Python, CNNs, RNN/LSTM, embeddings, Transformer basics, RAG and
+fine-tuning.
+
+**Status.** The levels and profiles are implemented and tested with stub generators (schema validation, the number
+check, the `maps_to` rule, cache keys and every endpoint), and the quick summary runs with the extractive baseline
+on real papers. They have **not been user-tested**, and the deep and visual levels have not been run with a real
+language model in this repository's build environment, which had none. We make no claim that they improve
+understanding; measuring that (items 6 and 7 of Section 20) is future work.
 
 ## 13. Training and validation
 
@@ -653,6 +703,9 @@ below are our manual categories over those files, not model outputs.
 4. Table and figure understanding, and equations, in the parser.
 5. Calibrated per-field thresholds and an uncertainty display instead of a binary badge.
 6. User study on whether verified cards change reading accuracy and trust.
+7. Evaluate the explanation levels and reader profiles: run the deep and visual levels with Qwen3-4B (zero-shot
+   and fine-tuned), measure the supported-statement and withheld rates per level, and ask readers with different
+   profiles to judge clarity and the usefulness of the analogies.
 
 ## 21. Conclusion
 

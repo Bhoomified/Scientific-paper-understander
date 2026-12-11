@@ -1,75 +1,120 @@
 # Running the demo
 
-## Locally (CPU)
+## One command (CPU laptop)
 
 ```bash
-make setup          # pip install -r requirements.txt && pip install -e .
-make data           # download datasets and write the leakage exclusion list
-make train-tiny     # trains M1, M2, M4 (tiny), fits the role prior, calibrates the lexical baseline
-make app            # streamlit run app/streamlit_app.py  -> http://localhost:8501
+make setup
+make demo
 ```
 
-`make experiments-tiny` also produces the checkpoints in `checkpoints/` (seed 0 of each model) and the results
-shown in the app's **Evaluation** tab (`make figures` renders the tables and figures).
+`make demo` (also available as `make app`) runs `scripts/demo_setup.py` and then serves the app:
 
-In the app:
+1. downloads CSAbstruct and SciTLDR if `data/raw/` is missing them (`make data`);
+2. trains the tiny M1, M2 and M4 checkpoints if `checkpoints/` is missing them (`make train-tiny`, a few minutes
+   on a laptop; `make demo SUBSET=200` trains on a subset for a faster first start);
+3. downloads the CC BY sample papers listed in `samples/manifest.json` (the QASPER paper is bundled);
+4. runs `npm ci` in `web/` if needed and builds the web app (`make web-build`);
+5. starts FastAPI on http://127.0.0.1:8000, which serves the API under `/api` and the built web app at `/`.
 
-1. Upload a PDF or pick a sample. The bundled "Demo paper" is a short text written for PaperTrace that contains no
-   real measurements; the end-to-end test papers appear once `make experiments-tiny` has run.
-2. Press **Explain**. The card shows the TLDR and the six fields; every claim has a badge (verified, verified after
-   rewrite, not checked), the verifier score, and the cited paragraph ids.
-3. Press **Evidence** next to a claim: the paper text below highlights the cited paragraphs (red outline) and every
-   paragraph is tinted by its M1 role (legend above the text).
-4. Claims that failed verification twice are listed in grey under **Could not verify**. **Download card (JSON)**
-   saves the card with its cited paragraphs, which is the format annotators use to judge claims offline.
-5. The sidebar swaps components: generator (extractive baseline / auto / zero-shot / fine-tuned), retriever
-   (M2 / BM25), role prior on or off, verifier (M4 / lexical baseline / off).
+Node.js 20.19 or newer is needed for the web app. `PORT=8080 make demo` changes the port.
 
-If no generative backend is configured, the app uses the **extractive baseline** and says so above the card. The
-app never shows stored or hard-coded outputs: every card comes from the models loaded at that moment.
+If checkpoints or data are still missing when the server starts, the app shows a setup screen with the exact
+commands instead of failing.
 
-### Screenshots
+For frontend development, run the API and the Vite dev server side by side:
 
-These are captured from the running app (`make app`) with the seed-0 tiny checkpoints, the extractive baseline
-generator, M2 with the role prior, and the M4 verifier. The uploaded PDF is the end-to-end test PDF
-`HJDUjKeA-.pdf`, rendered from the full text of a SciTLDR test paper (see `experiments/e2e_smoke.py`).
+```bash
+make api
+```
 
-| Card with verified TLDR | Evidence for a claim and the "Could not verify" list | Evaluation tab |
-|---|---|---|
-| ![card](img/demo_card.png) | ![evidence](img/demo_evidence.png) | ![evaluation](img/demo_evaluation.png) |
+```bash
+make web-dev
+```
 
-The texts on screen are sentences copied from the paper by the extractive baseline. The Qwen3-4B generator would
-write its own sentences.
+Vite serves http://localhost:5173 and forwards `/api` to the API on port 8000.
 
-## Using a local LLM through Ollama (zero-shot Qwen3-4B)
+## Deep and visual explanations need a language model
+
+The quick summary works with the **extractive baseline**, which copies sentences from the paper and cites them.
+Deep explanations, analogies and visual specifications need a generative model. Without one, those two levels
+show a setup panel instead of text. To run Qwen3-4B locally with [Ollama](https://ollama.com):
 
 ```bash
 ollama pull qwen3:4b
-export PAPERTRACE_LLM_BASE_URL=http://localhost:11434/v1
-export PAPERTRACE_LLM_MODEL=qwen3:4b
-make app
 ```
 
-Choose "Zero-shot Qwen3-4B" (or "Auto") in the sidebar. Qwen3 may emit a `<think>...</think>` block; the decoder
-strips it. To ask Ollama to skip reasoning, set `generator.variants.zero_shot.openai_compat.extra_body` to
-`{"think": false}` in `configs/pipeline.yaml` (vLLM: `{"chat_template_kwargs": {"enable_thinking": false}}`).
+```bash
+ollama serve
+```
+
+Then open **Settings → Generator** and choose `qwen3:4b`; the list is read live from the Ollama server
+(`GET /api/ollama/models`). If Ollama runs elsewhere, start the app with
+`PAPERTRACE_OLLAMA_URL=http://host:11434 make demo`.
+
+Qwen3 may emit a `<think>...</think>` block; the decoder strips it. To ask Ollama to skip reasoning, set
+`generator.variants.zero_shot.openai_compat.extra_body` to `{"think": false}` in `configs/pipeline.yaml`.
 
 ## Using the fine-tuned M3 (LoRA adapter)
 
 Train it with `notebooks/colab_full_training.ipynb` and copy `checkpoints/m3_qlora/adapter` into the repository.
-"Fine-tuned M3" loads `Qwen/Qwen3-4B` in 4-bit with the adapter (CUDA GPU with bitsandbytes). Without a GPU, merge
-the adapter and serve it with vLLM or as an Ollama model, then point `PAPERTRACE_LLM_*` at it and choose "Zero-shot"
-or "Auto"; that serves the fine-tuned model through the OpenAI-compatible backend.
+"Fine-tuned Qwen3-4B (LoRA)" then becomes selectable in Settings; it loads `Qwen/Qwen3-4B` in 4-bit with the
+adapter and needs a CUDA GPU with bitsandbytes. Without a GPU, merge the adapter, serve it as an Ollama model and
+choose that model under Generator.
+
+## Five-minute demo script
+
+1. **Upload (30 s).** On the landing page, drop a PDF, type an arXiv id such as `2105.03011`, or press one of the
+   sample papers. The stepper shows Parse → Roles → Retrieve → Generate → Verify as each stage finishes.
+2. **Quick summary (60 s).** Show the TLDR, the key points and the key numbers. Point at the badges: *Verified*,
+   *Rewritten* (accepted after one rewrite) and the collapsed **Could not verify** panel. Hover a badge to show
+   the verifier score. Mention that with the extractive baseline every sentence is copied from the paper.
+3. **Deep explanation with analogies (60 s, needs Ollama).** Switch the level. Each section (problem, idea,
+   method, experiments, results, limitations) lists verified statements; analogies sit in a separate box
+   labelled "Teaching aid, not from the paper" and name the verified statement they explain. Open **Profile**,
+   switch from "Our course" to "Beginner", and show that the wording and the glossary change.
+4. **Visual (45 s, needs Ollama for the diagrams).** The paper map colours every paragraph by its M1 role; click a
+   block to open that paragraph. The method flow and the concept map are built from validated JSON, and every
+   step cites a paragraph. The results chart only plots numbers whose text appears in the cited paragraph;
+   otherwise it says "No numeric results could be verified".
+5. **Click the evidence (30 s).** Click a citation chip such as `P12`: the PDF scrolls to the paragraph and
+   highlights it in its role colour. Hovering a chip previews the paragraph.
+6. **Verifier on and off (45 s).** Press **Compare**, set the right-hand column to the lexical verifier or "Off",
+   and show which claims change status. With the verifier off, claims are marked *Not checked* and analogies are
+   hidden, because there is no verified statement to anchor them.
+7. **Evaluation dashboard (30 s).** Open **Evaluation**: one card per model with its table and chart, read from
+   `results/` through `GET /api/results`. A banner says these are tiny CPU models and that the full models are planned for a GPU.
+
+**Export** (top bar) downloads the current explanation as Markdown, or as JSON with the cited paragraphs, which
+is the format annotators use to judge claims offline. **Ask** opens a drawer for follow-up questions with cited,
+verified answers.
 
 ## Through the API
 
 ```bash
-make api                                   # uvicorn papertrace.api.main:app --port 8000
-curl -F file=@paper.pdf localhost:8000/papers             # -> {"paper_id": ..., "paragraphs": [...]}
-curl -H 'content-type: application/json' -d '{"paper_id": "<id>", "verifier": "m4"}' localhost:8000/card
-curl -H 'content-type: application/json' -d '{"paper_id": "<id>", "question": "Which datasets are used?"}' localhost:8000/ask
-PAPERTRACE_API_URL=http://localhost:8000 make app          # the app then calls the API instead of running in-process
+make api
 ```
 
+```bash
+curl -F file=@paper.pdf localhost:8000/api/papers
+```
+
+```bash
+curl -H 'content-type: application/json' -d '{"paper_id": "<id>", "level": "summary", "components": {"generator": "extractive", "verifier": "m4"}}' localhost:8000/api/explain
+```
+
+```bash
+curl -N -H 'content-type: application/json' -d '{"paper_id": "<id>", "level": "summary"}' 'localhost:8000/api/explain?stream=true'
+```
+
+```bash
+curl -H 'content-type: application/json' -d '{"paper_id": "<id>", "question": "Which datasets are used?"}' localhost:8000/api/ask
+```
+
+The other endpoints are `GET /api/health`, `/api/components`, `/api/ollama/models`, `/api/profiles`,
+`/api/results`, `/api/samples`, `POST /api/samples/{id}`, `POST /api/papers/arxiv`, `GET /api/papers/{id}`,
+`/api/papers/{id}/map`, `/api/papers/{id}/pdf` and `POST /api/card`. The same routes also answer without the
+`/api` prefix.
+
 Uploads are limited to `PAPERTRACE_MAX_UPLOAD_MB` (default 20). Non-PDF files get 415, unparsable PDFs 422,
-unknown paper ids 404, and missing checkpoints 503 with the command that fixes them.
+unknown paper ids 404, a level the chosen generator cannot write 409, and missing checkpoints 503 with the
+command that fixes them.

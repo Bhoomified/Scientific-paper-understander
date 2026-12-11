@@ -27,7 +27,7 @@ flowchart LR
     M4 -->|supported| SHOW[Card: shown with badge]
     M4 -->|1st fail| RW[Rewrite prompt with feedback] --> M3
     M4 -->|2nd fail| WH[Withheld: 'could not verify']
-    SHOW --> UI[Streamlit / FastAPI]
+    SHOW --> UI[Web app / FastAPI]
     WH --> UI
 ```
 
@@ -35,7 +35,7 @@ flowchart LR
 
 ```mermaid
 sequenceDiagram
-    participant U as User (Streamlit)
+    participant U as User (web app)
     participant O as orchestrator.explain
     participant R as M1 RolePredictor
     participant S as M2 Retriever
@@ -147,6 +147,101 @@ classDiagram
     Card *-- Claim
 ```
 
+## Web app and API (v2)
+
+The React app in `web/` is a static single-page app. In production FastAPI serves it from `web/dist` at `/` and the
+API under `/api` (the same routes also answer without the prefix). In development, Vite serves the app on port 5173
+and forwards `/api` to the API on port 8000.
+
+```mermaid
+flowchart LR
+    subgraph Browser["Web app (React + Vite + TypeScript)"]
+        L[Landing<br/>upload, arXiv id, samples]
+        W[Workspace<br/>level switcher, explanation, PDF viewer]
+        S[Settings drawer<br/>generator, retriever, role prior, verifier]
+        PR[Profile panel<br/>stored in localStorage]
+        AD[Ask drawer]
+        EV[Evaluation page]
+    end
+    subgraph API["FastAPI (src/papertrace/api)"]
+        UP["POST /papers, /papers/arxiv, /samples/{id}"]
+        EX["POST /explain (?stream=true: SSE)"]
+        MAP["GET /papers/{id}/map, /papers/{id}/pdf"]
+        CO["GET /components, /ollama/models, /profiles"]
+        RE["GET /results"]
+        ASK[POST /ask]
+    end
+    L --> UP
+    W --> EX
+    W --> MAP
+    S --> CO
+    PR -. profile in every /explain body .-> EX
+    AD --> ASK
+    EV --> RE
+    UP --> PARSE[parsing + M1 roles]
+    EX --> LV[pipeline.levels.explain_level]
+    LV --> CACHE[(cache/levels<br/>JSON per paper, level,<br/>profile and components)]
+    ASK --> ORCH[pipeline.orchestrator]
+    LV --> ORCH
+    RE --> RES[(results/tables<br/>results/*.csv)]
+    CO --> OL[(Ollama /api/tags)]
+```
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | status and the default components |
+| `GET /components` | every generator, retriever and verifier option with `available` and the reason when not, presets, and the setup steps with their commands |
+| `GET /ollama/models` | the models the Ollama server reports (live), or why it cannot be reached |
+| `GET /profiles` | reader-profile presets and the known-topic list |
+| `GET /results`, `GET /results/figures/{name}` | evaluation tables from `results/` as JSON, chart series, figures |
+| `GET /samples`, `POST /samples/{id}` | CC BY sample papers; loading one parses it like an upload |
+| `POST /papers`, `POST /papers/arxiv` | upload a PDF or fetch one from arXiv; returns paragraphs with roles, title and authors |
+| `GET /papers/{id}`, `/map`, `/pdf` | the parsed paper, the role map of its paragraphs, the original PDF |
+| `POST /explain` | one explanation level; with `?stream=true` it sends `stage` events (Parse, Roles, Retrieve, Generate, Verify) and then a `result` or `error` event |
+| `POST /card`, `POST /ask` | the v1 card and cited, verified answers to questions |
+
+## Level generation flow
+
+`pipeline/levels.py` reuses the orchestrator's components and its claim check (verify, rewrite once, withhold);
+it adds the level prompts, the level schemas and two checks that run in code.
+
+```mermaid
+sequenceDiagram
+    participant UI as Web app
+    participant A as POST /explain
+    participant C as Result cache
+    participant L as explain_level
+    participant S as M2 Retriever (+ role prior)
+    participant G as M3 Generator
+    participant V as M4 Verifier
+    UI->>A: paper id, level, reader profile, components
+    A->>C: key = hash(paper, level, profile, components)
+    alt cached
+        C-->>A: LevelResult
+    else not cached
+        A->>L: paragraphs, level, profile
+        L->>L: generator supports the level? else 409 with Ollama instructions
+        loop every part of the level (e.g. problem, idea, method, ...)
+            L->>S: search(part query, paragraphs, field, k)
+            S-->>L: evidence paragraphs
+        end
+        L->>G: level prompt (evidence with paragraph ids + profile instructions)
+        G-->>L: JSON
+        L->>L: decode, repair, regenerate once, validate with pydantic
+        loop every factual item (claims, key points, key numbers, glossary, steps, edges)
+            L->>V: score(item, cited paragraphs)
+            alt rejected once
+                L->>G: rewrite prompt with the evidence
+                L->>V: score(rewrite)
+            end
+        end
+        L->>L: numbers must occur in their cited text; analogies must map to a verified claim
+        L-->>A: LevelResult with trust counts
+        A->>C: store
+    end
+    A-->>UI: stage events, then the result
+```
+
 ## Module boundaries
 
 * `common/`: schema, config, metrics, statistics, text, vocabulary, leakage keys, I/O; no model code.
@@ -154,6 +249,8 @@ classDiagram
   training loop, baselines and inference wrapper, and depends only on `common/`. The exceptions are deliberate:
   `retrieval.fit_prior` uses M1's predictor, `generation.extractive` uses M2's `Retriever`, and
   `generation.data_builder` reuses the QASPER loader and BM25.
-* `pipeline/orchestrator.py` is the only place that wires models together; `api/` and `app/` call it.
+* `pipeline/orchestrator.py` is the only place that wires models together (`pipeline/levels.py` reuses its
+  components and claim check); `api/` calls it and the web app talks
+  only to `api/`.
 * Every component is selected by `configs/pipeline.yaml` and can be swapped for its baseline through
-  `orchestrator.apply_choices` (the Streamlit sidebar and the API's `/card` options).
+  `orchestrator.apply_choices` (the web app's Settings drawer and the API's `/explain` and `/card` options).

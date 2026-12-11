@@ -7,6 +7,7 @@ swapped for its baseline (the demo's sidebar toggles map onto :func:`apply_choic
 from __future__ import annotations
 
 import json
+import os
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -35,6 +36,8 @@ from papertrace.retrieval.search import Retriever, load_retriever
 
 log = get_logger(__name__)
 DEFAULT_CONFIG = "configs/pipeline.yaml"
+ENV_OLLAMA_URL = "PAPERTRACE_OLLAMA_URL"
+DEFAULT_OLLAMA_URL = "http://localhost:11434"
 
 
 class ComponentError(RuntimeError):
@@ -65,10 +68,20 @@ def load_pipeline_config(config: dict | str | Path | None = None, overrides: dic
 
 
 def apply_choices(cfg: dict, generator: str | None = None, retriever: str | None = None,
-                  role_prior: bool | None = None, verifier: str | None = None) -> dict:
-    """Map UI/API choices onto config: generator fine_tuned|zero_shot|extractive|auto, retriever m2|bm25|tfidf,
-    verifier m4|lexical|off."""
+                  role_prior: bool | None = None, verifier: str | None = None, ollama_model: str | None = None,
+                  ollama_url: str | None = None) -> dict:
+    """Map UI/API choices onto config: generator fine_tuned|zero_shot|extractive|auto|ollama, retriever
+    m2|bm25|tfidf, verifier m4|lexical|off. ``ollama`` points the zero-shot variant at a local Ollama model."""
     out = json.loads(json.dumps(cfg))
+    if generator == "ollama":
+        if not ollama_model:
+            raise ValueError("choose an Ollama model (e.g. qwen3:4b)")
+        url = (ollama_url or os.environ.get(ENV_OLLAMA_URL, DEFAULT_OLLAMA_URL)).rstrip("/")
+        variant = out["generator"]["variants"].setdefault("zero_shot", {"backend": "openai_compat"})
+        variant["backend"] = "openai_compat"
+        variant["openai_compat"] = {**variant.get("openai_compat", {}), "base_url": f"{url}/v1",
+                                    "model": ollama_model, "label": f"{ollama_model} via Ollama (zero-shot)"}
+        generator = "zero_shot"
     if generator:
         if generator not in out["generator"]["variants"]:
             raise ValueError(f"unknown generator choice {generator!r}")

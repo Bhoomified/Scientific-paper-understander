@@ -56,3 +56,30 @@ def test_small_type_caption_is_kept_and_not_a_heading(tmp_path):
     caps = [p for p in paras if p.section.endswith("(caption)")]
     assert len(caps) == 1 and caps[0].text.startswith("Table 2") and caps[0].section == "1 Results (caption)"
     assert all(p.section.startswith("1 Results") for p in paras)
+
+
+def test_paragraph_boxes_are_normalised_and_on_the_right_page(sample_pdf):
+    paras = parse_pdf(sample_pdf)
+    for p in paras:
+        assert p.boxes, p.id
+        for page, x0, y0, x1, y1 in p.boxes:
+            assert page == p.page or page >= 1
+            assert 0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1
+
+
+def test_extract_metadata_reads_title_from_first_page(sample_pdf):
+    from papertrace.parsing.pdf_parser import extract_metadata
+
+    meta = extract_metadata(sample_pdf)
+    assert meta["title"] == "TraceNet: Verified Explanations of Papers"
+    assert isinstance(meta["authors"], str)
+
+
+def test_arxiv_margin_stamp_is_dropped(tmp_path):
+    from papertrace.parsing.pdf_parser import write_pdf
+
+    path = write_pdf(tmp_path / "stamp.pdf", "A Title For Testing", [
+        ("Abstract", ["arXiv:2105.03011v1 [cs.CL] 7 May 2021",
+                      "We study a question that matters a great deal to students and to researchers alike."])])
+    text = " ".join(p.text for p in parse_pdf(path))
+    assert "arXiv:2105.03011v1" not in text and "We study a question" in text

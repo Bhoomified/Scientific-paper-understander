@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from papertrace.common.schema import Paragraph
 from papertrace.common.text import normalize_text, split_sentences
@@ -24,10 +24,18 @@ class RawParagraph:
     page: int
     text: str
     kind: str = "text"  # "text" or "caption"
+    boxes: list[list[float]] = field(default_factory=list)  # [page, x0, y0, x1, y1], normalised to the page
 
 
 def _ends_sentence(text: str) -> bool:
     return text.rstrip().endswith((".", "?", "!", ":", ".)", '."'))
+
+
+def join_text(a: str, b: str) -> str:
+    """Join two fragments, undoing a hyphenated line break (``eval-`` + ``uated`` -> ``evaluated``)."""
+    if a.endswith("-") and len(a) > 1 and a[-2].isalpha() and b[:1].islower():
+        return a[:-1] + b
+    return f"{a} {b}"
 
 
 def split_long(text: str, max_words: int) -> list[str]:
@@ -63,15 +71,17 @@ def finalize_paragraphs(raws: Iterable[RawParagraph], min_chars: int = 40, max_w
         # A block that continues an unfinished sentence (column or page break) joins its predecessor;
         # captions never merge with body text, so a citation of a caption points at the caption alone.
         if merge_continuations and same_section and (not _ends_sentence(prev.text) or len(prev.text) < min_chars):
-            prev.text = f"{prev.text} {text}"
+            prev.text = join_text(prev.text, text)
+            prev.boxes.extend(raw.boxes)
             continue
-        merged.append(RawParagraph(raw.section, raw.page, text, kind))
+        merged.append(RawParagraph(raw.section, raw.page, text, kind, list(raw.boxes)))
     # A trailing fragment that is still too short joins the previous paragraph of its section.
     cleaned: list[RawParagraph] = []
     for raw in merged:
         if (raw.kind == "text" and len(raw.text) < min_chars and cleaned and cleaned[-1].section == raw.section
                 and cleaned[-1].kind == "text"):
-            cleaned[-1].text = f"{cleaned[-1].text} {raw.text}"
+            cleaned[-1].text = join_text(cleaned[-1].text, raw.text)
+            cleaned[-1].boxes.extend(raw.boxes)
         else:
             cleaned.append(raw)
     out: list[Paragraph] = []
@@ -79,7 +89,8 @@ def finalize_paragraphs(raws: Iterable[RawParagraph], min_chars: int = 40, max_w
         for piece in split_long(raw.text, max_words):
             if piece.strip():
                 section = raw.section + (CAPTION_SUFFIX if raw.kind == "caption" else "")
-                out.append(Paragraph(id=f"{id_prefix}{len(out) + 1}", section=section, page=raw.page, text=piece))
+                out.append(Paragraph(id=f"{id_prefix}{len(out) + 1}", section=section, page=raw.page, text=piece,
+                                     boxes=raw.boxes))
     return out
 
 

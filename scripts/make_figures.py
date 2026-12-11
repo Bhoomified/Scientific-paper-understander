@@ -22,6 +22,7 @@ import numpy as np  # noqa: E402
 from matplotlib.ticker import MaxNLocator  # noqa: E402
 
 from papertrace.common.io import read_csv  # noqa: E402
+from papertrace.common.results import MODEL_NAMES  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
@@ -30,14 +31,6 @@ TABLES, FIGS = RES / "tables", RES / "figures"
 SERIES = ["#257de0", "#f47230", "#00b894"]
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 
-MODEL_NAMES = {
-    "majority": "Majority class", "tfidf_lr": "TF-IDF + LR", "tiny_no_context": "Tiny M1 (no context BiLSTM)",
-    "tiny_context": "Tiny M1 (with context BiLSTM)", "bm25": "BM25", "dense": "Tiny M2 bi-encoder", "dense+role_prior": "Tiny M2 + role prior (M1)", "tfidf": "TF-IDF cosine",
-    "untuned_encoder": "Untuned tiny encoder", "tiny_biencoder": "Tiny M2 bi-encoder",
-    "tiny_biencoder+role_prior": "Tiny M2 + role prior (M1)", "lexical_overlap": "Lexical overlap",
-    "tfidf_pair_lr": "TF-IDF pair features + LR", "tiny_cross_encoder": "Tiny M4 cross-encoder",
-    "lead_1": "Lead-1 sentence", "extractive_m2": "Extractive via M2",
-}
 
 
 def _style(ax, title: str, xlabel: str = "", ylabel: str = "") -> None:

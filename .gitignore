@@ -17,3 +17,12 @@ data/*
 checkpoints/
 .env
 results/raw/
+
+# Explanation cache and frontend
+cache/
+web/node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+samples/*.pdf
+!samples/2105.03011.pdf

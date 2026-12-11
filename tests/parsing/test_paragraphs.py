@@ -68,3 +68,11 @@ def test_captions_stay_separate():
     paras = finalize_paragraphs(raws, min_chars=40)
     assert [p.section for p in paras] == ["Results", "Results (caption)", "Results", "Results (caption)"]
     assert paras[1].text == "Table 2: Recall@10 of all retrievers" and paras[3].text == "Figure 3: Short."
+
+
+def test_join_text_undoes_hyphenated_breaks_only():
+    from papertrace.parsing.paragraphs import join_text
+
+    assert join_text("will be eval-", "uated on QASPER") == "will be evaluated on QASPER"
+    assert join_text("a state-of-the-", "Art model") == "a state-of-the- Art model"
+    assert join_text("score -", "and more") == "score - and more"

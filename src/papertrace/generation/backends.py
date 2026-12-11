@@ -30,6 +30,7 @@ class Generator(ABC):
     name = "generator"
     label = "generator"
     supports_rewrite = True
+    levels: tuple[str, ...] = ("summary", "deep", "visual")  # explanation levels this backend can write
 
     @abstractmethod
     def generate(self, prompt: Prompt | str) -> str:
