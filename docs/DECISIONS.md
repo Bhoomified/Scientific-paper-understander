@@ -149,3 +149,10 @@ done in the build session and what to do instead.
   blocked, so the deep and visual levels were exercised only with stub generators (unit tests) and a local stub
   server that copies sentences from the prompt (manual UI check, not used for screenshots or numbers). A run with
   `qwen3:4b` is the first thing to do before the demo.
+
+## M1 review dashboard (Review 2)
+
+* **Transformers pinned below 5 for GPU runs.** Transformers 5 removed `TrainingArguments(warmup_ratio=...)`, which
+  `generation/sft.py` uses, and this broke the M3 QLoRA run on Colab. `requirements-gpu.txt` now pins
+  `transformers>=4.51,<5` (4.51 is the first release with Qwen3). We pinned rather than rewriting `sft.py` for both
+  versions because the notebook installs `requirements-gpu.txt` and the CPU code does not use `TrainingArguments`.
