@@ -2,6 +2,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useRoute } from "@/lib/router";
 import { AppStateProvider } from "@/lib/state";
 import { Evaluation } from "@/views/Evaluation";
+import { ModelReviewsMenu } from "@/components/review/ModelReviewsMenu";
 import { Landing } from "@/views/Landing";
 import { Workspace } from "@/views/Workspace";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -15,6 +16,7 @@ function TopNav() {
       </button>
       <div className="flex items-center gap-2">
         <button type="button" onClick={() => navigate("/evaluation")} className="rounded-lg px-3 py-1.5 text-sm text-muted hover:bg-surface-2 hover:text-fg">Evaluation</button>
+        <ModelReviewsMenu />
         <ThemeToggle />
       </div>
     </nav>

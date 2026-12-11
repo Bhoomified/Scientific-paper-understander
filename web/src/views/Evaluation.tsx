@@ -2,6 +2,7 @@ import { ArrowLeft, FlaskConical } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ErrorBar, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ModelReviewsMenu } from "@/components/review/ModelReviewsMenu";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
@@ -74,6 +75,7 @@ export function Evaluation() {
           <h1 className="text-2xl font-semibold tracking-tight">Evaluation</h1>
           <p className="text-sm text-muted">Every number below is read from <code>results/</code>, produced by <code>make experiments-tiny</code>.</p>
         </div>
+        <ModelReviewsMenu />
         <ThemeToggle />
       </header>
       <p className="flex items-center gap-2 rounded-xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm">
