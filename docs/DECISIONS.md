@@ -149,3 +149,46 @@ done in the build session and what to do instead.
   blocked, so the deep and visual levels were exercised only with stub generators (unit tests) and a local stub
   server that copies sentences from the prompt (manual UI check, not used for screenshots or numbers). A run with
   `qwen3:4b` is the first thing to do before the demo.
+
+## M1 review dashboard (Review 2)
+
+* **Transformers pinned below 5 for GPU runs.** Transformers 5 removed `TrainingArguments(warmup_ratio=...)`, which
+  `generation/sft.py` uses, and this broke the M3 QLoRA run on Colab. `requirements-gpu.txt` now pins
+  `transformers>=4.51,<5` (4.51 is the first release with Qwen3). We pinned rather than rewriting `sft.py` for both
+  versions because the notebook installs `requirements-gpu.txt` and the CPU code does not use `TrainingArguments`.
+* **One review template for all four models.** `web/src/components/review/` holds `ReviewLayout` (header, sticky
+  section navigator with scroll-spy, presentation mode), `ReviewSection`, `MetricCard`, `ExpandableExplainer` and
+  `SourceNote`. Only the M1 page exists; M2–M4 are listed as "later" in the Model reviews menu.
+* **All numbers come from the API.** `GET /review/m1` parses `results/`, `configs/` and the CSAbstruct files and
+  computes the analysis (best model, gain from context, per-class gains, hardest class and its confusions, gap to the
+  published micro-F1) on the server. The page formats; it never holds a number. A missing file shows "Not available".
+* **Published comparison uses micro-F1.** Cohan et al. (2019) Table 3 reports micro-F1 on CSAbstruct, so the table
+  compares our micro-F1, not macro-F1. The four rows were read from the paper itself (arXiv:1909.04054v2). Search
+  summaries quoted 84.8 for the joint model; that is the NICTA column, not CSAbstruct (83.1).
+* **A not-comparable row on purpose.** Lan et al. (Findings of EMNLP 2024, arXiv:2411.15623) report 76.8 micro-F1 on
+  CS-Abstracts (Gonçalves et al. 2020), a different dataset with other abstracts and labels. It is listed, greyed, as
+  "not directly comparable" so the table cannot be misread. Brack et al. (arXiv:2102.06008) list CSAbstruct but
+  report no CSAbstruct score, so they are not in the table.
+* **Still to verify.** Other peer-reviewed CSAbstruct results after 2019 (we found none we could check from the paper
+  itself); the dataset licence on the Hugging Face dataset card (Hugging Face is blocked here; the GitHub repository
+  carries an Apache-2.0 LICENSE and no separate data licence).
+* **Confusion matrices and errors are from seed 0.** `experiments/m1_roles.py` saves them for the first seed only;
+  the page and the notebook say so next to them.
+* **Page URLs that match API routes.** The API is mounted at `/` and `/api`, so `/review/m1` is both a page and an
+  API route. A middleware serves the web app to browser navigations (`Accept: text/html`) outside `/api`, `/assets`
+  and the API docs; API clients still get JSON.
+* **Live demo uses the real checkpoint.** `POST /roles/predict` loads `roles.checkpoint` from the pipeline config and
+  answers 503 with the fix (`make train-tiny`) when it is missing. The Playwright test points the server at
+  `checkpoints/m1_tiny` or, when that is missing (CI downloads no data), at a tiny M1 trained in seconds on made-up
+  abstracts by `scripts/e2e_fixture.py`.
+* **Evaluation notebook.** `notebooks/m1_role_classifier_review.ipynb` is committed with its outputs. It reads
+  `results/`, retrains seed 0 live (scratch output, nothing written to `results/`) and ends with a scorecard of the
+  four course KPIs. `make notebook` re-executes it; this added `nbformat`, `nbclient` and `ipykernel` to the
+  requirements (the minimum to run a notebook headlessly, instead of all of Jupyter).
+* **KPI interpretation.** The course does not define the task behind each KPI, so the scorecard states ours:
+  ROUGE-L = TLDR generation on SciTLDR test; extraction F1 = M1 sentence-role micro-F1; factual consistency = M4
+  balanced accuracy on the proxy task (the shown-claim support rate is judged by M4 itself and is not used);
+  processing time = slowest end-to-end PDF run. Only processing time meets its target with the CPU models.
+* **Dev-only M1 tuning was started and stopped.** A short search (longer patience, more dropout, lower learning rate)
+  on the dev split was stopped because the jobs starved each other on a 4-core CPU without finishing a run. No
+  setting was changed and no number came from it.

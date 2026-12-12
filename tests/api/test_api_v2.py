@@ -263,3 +263,26 @@ def test_explain_runs_without_any_checkpoint_using_baselines(monkeypatch, tmp_pa
     body["components"]["retriever"] = "m2"
     r = client.post("/explain", json=body)
     assert r.status_code == 503 and "make train-tiny" in r.json()["detail"]
+
+
+def test_page_urls_that_match_api_routes_serve_the_app_to_browsers(tmp_path):
+    from fastapi import FastAPI
+
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("<html>app</html>")
+    original = api.app
+    try:
+        api.app = FastAPI()
+        api.app.include_router(api.router)
+        api.app.include_router(api.router, prefix="/api")
+        assert api.mount_web(dist)
+        c = TestClient(api.app)
+        html = {"Accept": "text/html,application/xhtml+xml"}
+        # /review/m1 is both a page of the web app and an API route mounted at "/".
+        assert c.get("/review/m1", headers=html).text == "<html>app</html>"
+        assert c.get("/review/m1").headers["content-type"].startswith("application/json")
+        assert c.get("/api/review/m1", headers=html).headers["content-type"].startswith("application/json")
+        assert "swagger" in c.get("/docs", headers=html).text.lower()
+    finally:
+        api.app = original

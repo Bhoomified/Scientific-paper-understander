@@ -7,7 +7,9 @@ import type {
   Paper,
   PaperMap,
   ReaderProfile,
+  M1Review,
   ResultsPayload,
+  RolePredictResponse,
   Sample,
   StageEvent,
 } from "./types";
@@ -57,6 +59,8 @@ export const api = {
   map: (id: string) => request<PaperMap>(`/papers/${id}/map`),
   pdfUrl: (id: string) => `${API}/papers/${id}/pdf`,
   results: () => request<ResultsPayload>("/results"),
+  reviewM1: () => request<M1Review>("/review/m1"),
+  predictRoles: (input: { sentences: string[] } | { text: string }) => request<RolePredictResponse>("/roles/predict", json(input)),
   figureUrl: (name: string) => `${API}/results/figures/${encodeURIComponent(name)}`,
   ask: (paperId: string, question: string, choices: Choices) =>
     request<Answer>("/ask", json({ paper_id: paperId, question, ...choicesBody(choices) })),

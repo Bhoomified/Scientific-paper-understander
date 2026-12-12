@@ -88,6 +88,29 @@ choose that model under Generator.
 is the format annotators use to judge claims offline. **Ask** opens a drawer for follow-up questions with cited,
 verified answers.
 
+## Review 2: M1 walkthrough (about 5 minutes)
+
+Start the app (`make app`), open <http://127.0.0.1:8000/review/m1> (or **Model reviews → M1 Role Classifier**) and
+press **Presentation mode** for a projector. Every number on the page is read from `results/` and `configs/`.
+
+1. **Problem (40 s).** Read the three cards. Point at the real test sentence → M1 → role chip. Pick *Example 1* in the
+   live demo and press **Label sentences**: the trained checkpoint labels each sentence; ✓/✗ compares with the gold
+   label from the dataset.
+2. **CSAbstruct paper (30 s).** The three contributions, in our words, with the arXiv link.
+3. **Dataset (40 s).** Split sizes (official files and after leakage exclusion), the role-share bars (OTHER ≈ 3%,
+   OBJECTIVE ≈ 12%), and two real abstracts coloured by gold role.
+4. **Model (50 s).** Click **Context BiLSTM** in the diagram: shape, parameters, why it is there. Switch to
+   *Without context BiLSTM* and show the parameter and macro-F1 difference in the two cards.
+5. **Training (40 s).** The seven-step stepper, the class weights (computed from the train shares), the
+   hyperparameters and the measured CPU time per run. The SciBERT card is marked **planned, not yet run**.
+6. **Baselines and SOTA (50 s).** Table A: our four methods. Table B: published micro-F1 (83.1 for Cohan et al.),
+   with the greyed "not directly comparable" row, and our 76.1 for reference. Read the "Why a gap is expected" card.
+7. **Results (60 s).** Macro- and micro-F1 bars, per-role F1 (context helps most on background, result and method;
+   barely on objective), the confusion matrix (toggle **Row-normalised**), loss curves (switch seeds), then the three
+   analysis cards.
+
+The same story, with code and a live training run, is in `notebooks/m1_role_classifier_review.ipynb`.
+
 ## Through the API
 
 ```bash

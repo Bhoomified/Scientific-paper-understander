@@ -68,7 +68,7 @@ jobs:
       - name: Install Chromium for Playwright
         working-directory: web
         run: npx playwright install --with-deps chromium
-      - name: End-to-end smoke test (no checkpoints, extractive baseline, BM25, lexical verifier)
+      - name: End-to-end tests (smoke on the extractive baseline; M1 review with a tiny fixture checkpoint)
         working-directory: web
         env:
           PYTHON: python

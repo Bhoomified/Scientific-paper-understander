@@ -58,11 +58,13 @@ describe("storage", () => {
 });
 
 describe("routing and layout", () => {
-  it("parses the three routes", () => {
+  it("parses the routes", () => {
     expect(parseRoute("/")).toEqual({ name: "home" });
     expect(parseRoute("/paper/abc123")).toEqual({ name: "paper", id: "abc123" });
     expect(parseRoute("/evaluation")).toEqual({ name: "evaluation" });
     expect(parseRoute("/paper/../x")).toEqual({ name: "home" });
+    expect(parseRoute("/review/m1")).toEqual({ name: "review", model: "m1" });
+    expect(parseRoute("/review/m9")).toEqual({ name: "home" });
   });
 
   it("lays method steps out in layers following next links", () => {

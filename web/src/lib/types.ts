@@ -150,3 +150,47 @@ export interface ResultsPayload {
 
 export type StageStatus = "pending" | "running" | "done" | "error";
 export interface StageEvent { stage: string; status: StageStatus; detail: string }
+
+// ---- Model review pages (GET /review/m1, POST /roles/predict)
+export type Stat = { mean: number | null; std: number | null };
+export type ReviewSummaryRow = { model: string; label: string; n_seeds: number | null; metrics: Record<string, Stat> };
+export type ReviewRun = { model: string; seed: number; metrics: Record<string, number | null>; epochs: number | null };
+export type ReviewConfusion = { variant: string; labels: Role[]; matrix: number[][] };
+export type CurvePoint = { epoch: number; train_loss: number | null; dev_loss: number | null; dev_macro_f1: number | null };
+export type ReviewCurve = { variant: string; seed: number; points: CurvePoint[] };
+export type ReviewModelStat = { variant: string; seed: number; params: number | null; train_time_s: number | null; infer_ms_per_sentence: number | null };
+export type ReviewSplit = {
+  split: string; abstracts: number | null; sentences: number | null; sentences_per_abstract: number | null;
+  shares: Record<Role, number | null>; official_abstracts: number | null; official_sentences: number | null;
+};
+export type ReviewExample = { abstract_id: string; split: string; sentences: string[]; labels: Role[] };
+export type ReviewError = { abstract_id: string; position: number; n_sentences: number; sentence: string; gold: Role; pred: Role; confidence: number; prev?: string };
+export type PublishedResult = {
+  method: string; model_type: string; dataset: string; metric: string; score: number; source: string; url: string;
+  comparable: boolean; note: string;
+};
+export type ReviewAnalysis = {
+  best_model: string | null; macro_gain_from_context: number | null; micro_gain_from_context: number | null;
+  class_gains: { role: Role; with_context: number | null; without_context: number | null; gain: number | null }[];
+  hardest_class: Role | null; hardest_class_f1: number | null;
+  hardest_class_confusions: { predicted: Role; count: number; share: number }[];
+  gap_to_published_micro: number | null;
+};
+export type M1Config = {
+  mode?: string;
+  model?: Record<string, number | boolean | string>;
+  train?: Record<string, number | string>;
+  data?: Record<string, string>;
+  [key: string]: unknown;
+};
+export type M1Review = {
+  available: boolean; missing: string[];
+  summary: ReviewSummaryRow[]; runs: ReviewRun[]; confusion: ReviewConfusion[]; confusion_seed: number | null;
+  curves: ReviewCurve[]; model_stats: ReviewModelStat[]; splits: ReviewSplit[]; examples: ReviewExample[];
+  errors: ReviewError[]; config_tiny: M1Config; config_full: M1Config; vocab_size: number | null;
+  checkpoint_available: boolean; checkpoint: string; published: PublishedResult[]; contributions: string[];
+  dataset: { name: string; paper: string; paper_url: string; code_url: string; n_abstracts_reported: number; labels: string[]; construction: string; licence: string };
+  analysis: ReviewAnalysis; full_mode_command: string;
+};
+export type RolePrediction = { sentence: string; label: Role; probs: Record<Role, number> };
+export type RolePredictResponse = { labels: Role[]; predictions: RolePrediction[]; checkpoint: string; note: string };

@@ -57,6 +57,15 @@ available where they were taken, so the deep and visual levels show their setup 
 | **Settings** | **Evaluation dashboard (from `results/`)** |
 | ![settings drawer](docs/img/v2_settings.png) | ![evaluation page](docs/img/v2_evaluation.png) |
 
+### Model review pages (Review 2)
+
+**Model reviews → M1 Role Classifier** (`/review/m1`) walks through M1's problem, the CSAbstruct data, the model as
+implemented, training, baselines against published results (micro-F1) and the results, with a live demo on the
+trained checkpoint; every number is read from `results/`. The executed evaluation notebook is
+[notebooks/m1_role_classifier_review.ipynb](notebooks/m1_role_classifier_review.ipynb) (`make notebook` re-runs it).
+
+![M1 review page: results section](docs/img/m1_review_results.png)
+
 ## Quick start
 
 Python 3.11+ and Node.js 20.19+ are needed.

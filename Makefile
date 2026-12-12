@@ -4,7 +4,7 @@ SEEDS ?= 0 1 2
 HOST ?= 127.0.0.1
 PORT ?= 8000
 
-.PHONY: setup data test lint train-tiny experiments-tiny figures api app demo demo-setup samples web-install web-dev web-build web-test web-lint e2e leakage
+.PHONY: setup data test lint train-tiny experiments-tiny figures notebook api app demo demo-setup samples web-install web-dev web-build web-test web-lint e2e leakage
 
 setup:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -38,6 +38,9 @@ experiments-tiny:
 
 figures:
 	$(PYTHON) scripts/make_figures.py
+
+notebook:
+	$(PYTHON) scripts/run_notebook.py notebooks/m1_role_classifier_review.ipynb
 
 api:
 	$(PYTHON) -m uvicorn papertrace.api.main:app --host $(HOST) --port $(PORT)

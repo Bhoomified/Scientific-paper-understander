@@ -43,11 +43,35 @@ make web-lint web-test web-build e2e
 | Parser additions | `tests/parsing/` (page boxes per paragraph, title and authors, arXiv stamp dropped, words rejoined across blocks) |
 | Web app (Vitest + React Testing Library) | `web/src/components/components.test.tsx`: level switcher (LLM-only levels marked and disabled for the extractive baseline), claim badges (score on hover, withheld panel), citation click highlights the paragraph in the text view and on the PDF page, settings dropdowns (unavailable options greyed out with the reason, role-prior switch disabled without M1, stored choices replaced when the server cannot run them). `web/src/lib/lib.test.ts`: SSE parsing, Markdown and JSON export, guarded localStorage, routes, method-flow layout |
 | End-to-end (Playwright) | `web/e2e/smoke.spec.ts`: upload the bundled sample PDF, extractive generator, quick summary appears, click a citation, the paragraph is highlighted in the PDF, no page errors |
+| M1 review page (Review 2) | `tests/api/test_review.py` (`/review/m1` returns the CSV values, analysis computed from them, missing files reported as missing, official counts and examples from the data files; `/roles/predict` with a tiny trained checkpoint gives valid labels and probabilities summing to 1, 503 without a checkpoint, input validation), `tests/api/test_api_v2.py::test_page_urls_that_match_api_routes_serve_the_app_to_browsers`; `web/src/views/review.test.tsx` (section navigator, all seven sections and charts render from API data, load error, "Not available", confusion-matrix toggles, "not directly comparable" label, live demo 503 and prediction states, architecture parameter sums, mean loss curve); `web/e2e/review_m1.spec.ts` (open from the menu, walk the seven sections with scroll-spy and anchors, confusion toggle, architecture block, live demo on the checkpoint, presentation mode, light theme, screenshots with `E2E_SCREENSHOTS=1`) |
 
 Test count per folder (pytest): api 16, common 27, experiments 6, generation 31, parsing 14, pipeline 16,
 retrieval 14, roles 9, scripts 2, verification 20. Vitest: 20 tests in 2 files. Playwright: 1 test.
 
-## Last runs (version 2, 2026-12-10)
+## Last runs (M1 review dashboard, 2026-12-11)
+
+```text
+$ ruff check .
+All checks passed!
+$ pytest
+163 passed in 21.20s
+$ npm run lint
+> eslint . && tsc -b --noEmit
+$ npm run test
+ Test Files  3 passed (3)
+      Tests  30 passed (30)
+$ npm run e2e
+  ✓ e2e/smoke.spec.ts › upload a PDF, read the quick summary, click a citation and see its paragraph highlighted
+  ✓ e2e/review_m1.spec.ts › M1 review: walk the seven sections and run the live demo on the trained checkpoint
+  2 passed (1.1m)
+$ make notebook
+executed and saved notebooks/m1_role_classifier_review.ipynb
+```
+
+The review end-to-end test also passed against a tiny fixture checkpoint trained by `scripts/e2e_fixture.py`
+(the CI path, with `checkpoints/m1_tiny` moved away).
+
+## Earlier runs (version 2, 2026-12-10)
 
 Development environment: Python 3.13, ruff 0.17.6, pytest 9.2, Node.js 22, CPU, 4 cores.
 

@@ -109,3 +109,20 @@
 .react-pdf__Page__textContent {
   user-select: text;
 }
+
+/* Presentation mode (model review pages): larger type for a projector, non-essential UI hidden. Tailwind sizes
+   are in rem, so raising the root size scales text, spacing and charts together. */
+html.presentation {
+  font-size: 19px;
+}
+@media (min-width: 1800px) {
+  html.presentation {
+    font-size: 21px;
+  }
+}
+html.presentation .pm-hide {
+  display: none !important;
+}
+html {
+  scroll-padding-top: 5rem;
+}
