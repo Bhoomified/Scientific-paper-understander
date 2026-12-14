@@ -1,0 +1,274 @@
+{
+  "selected": {
+    "accuracy": 0.7902149740548554,
+    "micro_f1": 0.7902149740548554,
+    "macro_f1": 0.7941512053318911,
+    "per_class": {
+      "background": {
+        "precision": 0.9192139737991266,
+        "recall": 0.8539553752535497,
+        "f1": 0.8853838065194531,
+        "support": 493.0
+      },
+      "objective": {
+        "precision": 0.5615763546798029,
+        "recall": 0.7354838709677419,
+        "f1": 0.6368715083798883,
+        "support": 155.0
+      },
+      "method": {
+        "precision": 0.8907849829351536,
+        "recall": 0.6199524940617577,
+        "f1": 0.7310924369747899,
+        "support": 421.0
+      },
+      "result": {
+        "precision": 0.6363636363636364,
+        "recall": 0.958904109589041,
+        "f1": 0.7650273224043717,
+        "support": 219.0
+      },
+      "other": {
+        "precision": 0.9230769230769231,
+        "recall": 0.9836065573770492,
+        "f1": 0.9523809523809524,
+        "support": 61.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        421,
+        30,
+        18,
+        21,
+        3
+      ],
+      [
+        18,
+        114,
+        11,
+        12,
+        0
+      ],
+      [
+        18,
+        55,
+        261,
+        86,
+        1
+      ],
+      [
+        1,
+        4,
+        3,
+        210,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        60
+      ]
+    ],
+    "labels": [
+      "background",
+      "objective",
+      "method",
+      "result",
+      "other"
+    ],
+    "loss": 0.5518371031472558,
+    "seed": 0,
+    "variant": "context_seed0",
+    "dev_macro_f1": 0.6673299954925328,
+    "params": 110839301,
+    "train_time_s": 237.69505852499992,
+    "infer_ms_per_sentence": 3.877139398814004,
+    "device": "Tesla T4",
+    "class_weights": {
+      "background": 0.6196250319480896,
+      "objective": 1.0188937187194824,
+      "method": 0.6183212399482727,
+      "result": 0.7546991109848022,
+      "other": 1.9884610176086426
+    },
+    "config": {
+      "task": "roles",
+      "mode": "full",
+      "seed": 0,
+      "output_dir": "checkpoints/m1_phase2",
+      "data": {
+        "train": "data/raw/csabstruct/train.jsonl",
+        "dev": "data/raw/csabstruct/dev.jsonl",
+        "test": "data/raw/csabstruct/test.jsonl"
+      },
+      "model": {
+        "use_context": true,
+        "embed_dim": 128,
+        "encoder_hidden": 128,
+        "context_hidden": 128,
+        "dropout": 0.2,
+        "max_sentence_tokens": 128,
+        "min_freq": 2,
+        "max_vocab": 20000,
+        "pretrained": "allenai/scibert_scivocab_uncased"
+      },
+      "train": {
+        "epochs": 8,
+        "batch_size": 4,
+        "lr_encoder": 2e-05,
+        "lr_head": 0.0005,
+        "weight_decay": 0.01,
+        "warmup_ratio": 0.1,
+        "patience": 2,
+        "grad_clip": 1.0,
+        "device": "cuda",
+        "amp": true,
+        "eval_batch_size": 4
+      }
+    },
+    "wall_time_s": 271.7776763290001,
+    "torch_version": "2.14.1+cu130"
+  },
+  "runs": [
+    {
+      "accuracy": 0.7902149740548554,
+      "micro_f1": 0.7902149740548554,
+      "macro_f1": 0.7941512053318911,
+      "per_class": {
+        "background": {
+          "precision": 0.9192139737991266,
+          "recall": 0.8539553752535497,
+          "f1": 0.8853838065194531,
+          "support": 493.0
+        },
+        "objective": {
+          "precision": 0.5615763546798029,
+          "recall": 0.7354838709677419,
+          "f1": 0.6368715083798883,
+          "support": 155.0
+        },
+        "method": {
+          "precision": 0.8907849829351536,
+          "recall": 0.6199524940617577,
+          "f1": 0.7310924369747899,
+          "support": 421.0
+        },
+        "result": {
+          "precision": 0.6363636363636364,
+          "recall": 0.958904109589041,
+          "f1": 0.7650273224043717,
+          "support": 219.0
+        },
+        "other": {
+          "precision": 0.9230769230769231,
+          "recall": 0.9836065573770492,
+          "f1": 0.9523809523809524,
+          "support": 61.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          421,
+          30,
+          18,
+          21,
+          3
+        ],
+        [
+          18,
+          114,
+          11,
+          12,
+          0
+        ],
+        [
+          18,
+          55,
+          261,
+          86,
+          1
+        ],
+        [
+          1,
+          4,
+          3,
+          210,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          60
+        ]
+      ],
+      "labels": [
+        "background",
+        "objective",
+        "method",
+        "result",
+        "other"
+      ],
+      "loss": 0.5518371031472558,
+      "seed": 0,
+      "variant": "context_seed0",
+      "dev_macro_f1": 0.6673299954925328,
+      "params": 110839301,
+      "train_time_s": 237.69505852499992,
+      "infer_ms_per_sentence": 3.877139398814004,
+      "device": "Tesla T4",
+      "class_weights": {
+        "background": 0.6196250319480896,
+        "objective": 1.0188937187194824,
+        "method": 0.6183212399482727,
+        "result": 0.7546991109848022,
+        "other": 1.9884610176086426
+      },
+      "config": {
+        "task": "roles",
+        "mode": "full",
+        "seed": 0,
+        "output_dir": "checkpoints/m1_phase2",
+        "data": {
+          "train": "data/raw/csabstruct/train.jsonl",
+          "dev": "data/raw/csabstruct/dev.jsonl",
+          "test": "data/raw/csabstruct/test.jsonl"
+        },
+        "model": {
+          "use_context": true,
+          "embed_dim": 128,
+          "encoder_hidden": 128,
+          "context_hidden": 128,
+          "dropout": 0.2,
+          "max_sentence_tokens": 128,
+          "min_freq": 2,
+          "max_vocab": 20000,
+          "pretrained": "allenai/scibert_scivocab_uncased"
+        },
+        "train": {
+          "epochs": 8,
+          "batch_size": 4,
+          "lr_encoder": 2e-05,
+          "lr_head": 0.0005,
+          "weight_decay": 0.01,
+          "warmup_ratio": 0.1,
+          "patience": 2,
+          "grad_clip": 1.0,
+          "device": "cuda",
+          "amp": true,
+          "eval_batch_size": 4
+        }
+      },
+      "wall_time_s": 271.7776763290001,
+      "torch_version": "2.14.1+cu130"
+    }
+  ],
+  "macro_mean": 0.7941512053318911,
+  "macro_std": null,
+  "micro_mean": 0.7902149740548554,
+  "ablation_runs": []
+}
