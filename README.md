@@ -1,251 +1,377 @@
 # PaperTrace
 
-**Role-aware retrieval and science-domain verification for faithful generative explanation of research papers.**
-Deep Learning course project (Vaishnavi, Bhoomi, Srinidhi, Sneha).
+**Evidence-grounded scientific paper understanding using deep learning**
 
-Students increasingly read papers through AI-generated summaries but cannot tell which generated statements the
-paper actually supports. PaperTrace turns a computer-science paper (PDF) into an explanation card (a one-sentence
-TLDR plus `objective`, `method`, `setup`, `results`, `claims` and `stated_limitations`) and three explanation
-levels (below). A generative model (M3)
-writes every sentence. Each claim cites paragraph ids, and a science-domain verifier (M4) checks it against the
-cited text before it is shown. A rejected claim is rewritten once with feedback. If it still fails, it is withheld
-and listed as "could not verify". A rhetorical-role classifier (M1) and a dense retriever with a role prior (M2)
-decide which paragraphs M3 reads.
+Deep Learning Course Project · KLE Technological University, Hubballi  
+**Worklet:** N4 — Scientific Paper Understanding · **Milestone:** Phase 2 / Review 2
+
+PaperTrace transforms computer-science research papers into understandable, citation-supported explanations. Rather than relying on an unconstrained summarizer, it combines rhetorical sentence classification, evidence retrieval, language-model generation and claim verification in a modular pipeline. Each displayed factual claim is linked to supporting paragraphs; unsupported claims can be rewritten or withheld.
+
+> **Review status:** M1 SciBERT fine-tuning completed in a Colab run; M2 and M4 tiny checkpoints generated locally (team-reported). Qwen3-4B is available as a zero-shot generator through Ollama. Latest checkpoint metrics and active end-to-end model selections must be verified on the evaluation machine. Advanced M2–M4 fine-tuning and final worklet KPI validation remain pending.
+
+## 1. Problem statement and objectives
+
+Scientific papers are difficult to understand without domain expertise. Conventional AI summarizers may omit important experimental details, generate unsupported statements or provide no traceable evidence for their outputs.
+
+PaperTrace aims to:
+
+- Identify the rhetorical roles of sentences in scientific text.
+- Retrieve relevant evidence for each explanation field.
+- Generate quick, detailed and visual explanations appropriate to the reader's background.
+- Verify generated claims against cited evidence and withhold claims that fail verification.
+- Evaluate the individual models and complete pipeline using reproducible experiments, ablations and independent human assessment.
+
+## 2. System architecture
+
+```mermaid
+flowchart TD
+    A[PDF upload or arXiv ID] --> B[PDF parser and paragraph IDs]
+    B --> C[M1: SciBERT + Context BiLSTM]
+    C --> D[M2: Evidence retrieval]
+    B --> D
+    D --> E[M3: Qwen3-4B via Ollama]
+    E --> F{M4: Claim verification}
+    F -->|Supported| G[Display claim and cited evidence]
+    F -->|First failure| H[Rewrite with feedback]
+    H --> I{Verify again}
+    I -->|Supported| G
+    I -->|Failed| J[Withhold claim]
+    G --> K[Quick summary / Deep explanation / Visual view]
+    J --> K
+```
+
+The diagram represents the intended Phase 2 model combination. BM25/TF-IDF retrieval, extractive generation and lexical verification are available as fallbacks and comparison baselines. The learned role prior is disabled until recalibrated with the new M1 checkpoint.
+
+| Module | Implemented Phase 2 model | Task | Training status |
+| --- | --- | --- | --- |
+| M1 — Role classifier | SciBERT + Context BiLSTM | Five-class sequential sentence classification | Full supervised fine-tuning, one Colab run reported |
+| M2 — Retriever | BiLSTM bi-encoder | Rank evidence candidates by similarity | Tiny model trained locally; BGE upgrade pending |
+| M3 — Generator | Qwen3-4B via Ollama | Evidence-conditioned explanations | Pretrained zero-shot inference; QLoRA pending |
+| M4 — Verifier | Tiny Transformer cross-encoder | Supported vs unsupported claim classification | Tiny model trained locally; DeBERTa upgrade pending |
+
+## 3. Research and datasets
+
+| Dataset | Usage | Rationale |
+| --- | --- | --- |
+| [CSAbstruct](https://github.com/allenai/sequential_sentence_classification) | M1 training and evaluation | Scientific abstracts with sentence-level rhetorical labels |
+| [SciTLDR](https://github.com/allenai/scitldr) | M2/M4 proxy training; M3 summary evaluation and planned SFT | Scientific summaries and oracle evidence sentences |
+| [QASPER](https://allenai.org/project/qasper) | M2 benchmark; planned BGE training | Research-paper questions with paragraph-level evidence |
+| [SciFact](https://github.com/allenai/scifact) | Planned full M4 training/evaluation | Scientific claims with annotated evidence and veracity labels |
+| arXiv PDFs | Application demonstrations and end-to-end evaluation | Real scientific papers for document-level testing |
+
+### CSAbstruct: M1 dataset justification
+
+The original CSAbstruct dataset introduced by Cohan et al. contains 2,189 computer-science abstracts with annotations for five rhetorical categories: `BACKGROUND`, `OBJECTIVE`, `METHOD`, `RESULT` and `OTHER`. Sequential sentence classification exploits the surrounding sentences to resolve ambiguous roles.
+
+The repository's historical filtered training split contains 1,642 abstracts; the held-out test contains 226 abstracts and 1,349 sentences (`results/m1_data.json`). The new run's exact counts, class distribution and file hashes are exported in `results/phase2/dataset.json`.
+
+Official splits are retained, with leakage exclusions applied to training/development only. Class weights are calculated from training labels. Hyperparameters, thresholds and checkpoint selection must use development data, not test performance. See [data documentation](data/README.md) and [leakage report](results/leakage_report.json).
+
+## 4. Deep learning implementation
+
+### M1 — SciBERT contextual role classifier
+
+**Input:** an ordered sequence of sentences in a scientific abstract.  
+**Output:** a five-class probability distribution for each sentence.
 
 ```mermaid
 flowchart LR
-    PDF[PDF] --> P[Parser<br/>P1..Pn]
-    P --> M1[M1 role classifier<br/>role distribution per paragraph]
-    M1 --> M2[M2 dense retriever<br/>+ role prior]
-    M2 -->|top-k evidence per field| M3[M3 generator<br/>JSON claims + paragraph ids]
-    M3 --> M4{M4 verifier}
-    M4 -->|supported| Show[Card: verified claim]
-    M4 -->|1st failure| RW[Rewrite with feedback] --> M4b{M4}
-    M4b -->|supported| Show
-    M4b -->|2nd failure| Hold[Withheld:<br/>could not verify]
+    S[Ordered sentences] --> T[WordPiece tokenizer]
+    T --> E[SciBERT encoder]
+    E --> P[Masked mean pooling]
+    P --> L[Context BiLSTM]
+    L --> D[Dropout]
+    D --> C[Linear: 256 to 5 logits]
+    C --> O[Softmax at inference]
 ```
 
-More diagrams (data flow, training workflow, interfaces): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-Full report: [docs/REPORT.md](docs/REPORT.md).
+SciBERT provides domain-specific contextual token embeddings. Masked mean pooling creates a 768-dimensional sentence representation; the context BiLSTM processes the sentence sequence in both directions, producing a 256-dimensional contextual representation. A linear classifier predicts the five roles. During fine-tuning, gradients update both the pretrained encoder and the classification head.
 
-## Explanation levels and the web app
+The previous tiny model used 128-dimensional trainable word embeddings, a sentence BiLSTM and an optional context BiLSTM. The historical ablation provides evidence that contextual modelling improves performance.
 
-Version 2 explains a paper at three levels, switchable instantly in the web app:
+**Training configuration** (`configs/m1_phase2.yaml`):
 
-* **Quick summary:** TLDR, five key points, key numbers (each number must occur in the paragraph it cites, checked
-  in code) and who should read the paper.
-* **Deep explanation:** problem, idea, method, experiments, results and limitations in plain language, an analogy
-  per hard idea and a glossary.
-* **Visual:** a paper map coloured by M1 role, a method flowchart, a results chart, a concept map and a claim-trust
-  overview.
+| Hyperparameter | Configured value |
+| --- | --- |
+| Encoder | `allenai/scibert_scivocab_uncased` |
+| Sentence token limit | 128 |
+| Context hidden dimension | 128 per direction |
+| Loss | Weighted cross-entropy; weights proportional to inverse square root of training class frequency |
+| Optimizer | AdamW |
+| Encoder / head learning rates | 2e-5 / 5e-4 |
+| Batch size | 4 abstracts (configurable) |
+| Maximum epochs | 8 (configurable) |
+| Dropout | 0.2 |
+| Early stopping | Patience 2; validation macro-F1 |
+| Mixed precision | CUDA FP16 |
 
-Every factual statement cites paragraphs and goes through M4 (verified, rewritten once, or withheld). Analogies are
-labelled "Teaching aid, not from the paper" and must point at a verified statement. A reader profile (beginner,
-undergraduate, researcher; topics already known; preferred style) changes how the text is written. The extractive
-baseline writes only the quick summary; the deep and visual levels need a language model, for example Qwen3-4B
-through Ollama. Without one, those levels show setup instructions instead of text.
+Actual run settings, parameter count, GPU, training duration and scores are stored in `results/phase2/m1_summary.json`. Configured defaults are not a claim that all eight epochs ran. Only one new seed is currently reported; the historical three-seed results are separate.
 
-The screenshots below are from the running app with the tiny CPU checkpoints, the extractive baseline generator,
-M2 with the role prior and the M4 verifier, on the CC BY 4.0 QASPER paper (arXiv:2105.03011). No language model was
-available where they were taken, so the deep and visual levels show their setup panel.
+### M2 — Dense evidence retrieval
 
-| Upload | Quick summary, citation highlighted in the PDF |
-|---|---|
-| ![landing page](docs/img/v2_landing.png) | ![quick summary](docs/img/v2_summary.png) |
-| **Visual: paper map and claim trust** | **Compare: M4 vs lexical verifier with BM25** |
-| ![visual level](docs/img/v2_visual.png) | ![compare mode](docs/img/v2_compare.png) |
-| **Settings** | **Evaluation dashboard (from `results/`)** |
-| ![settings drawer](docs/img/v2_settings.png) | ![evaluation page](docs/img/v2_evaluation.png) |
+The tiny BiLSTM bi-encoder maps queries and candidate evidence into a shared embedding space. It uses InfoNCE contrastive learning with in-batch negatives and BM25 hard negatives. Candidate sentences/paragraphs are ranked by embedding similarity. The current local model uses SciTLDR-AIC as a proxy: gold TLDR as query, oracle sentence as positive. BM25 and TF-IDF are non-neural comparison methods. BGE-small fine-tuning on QASPER question/evidence pairs is the planned upgrade.
 
-### Model review pages (Review 2)
+### M3 — Cited explanation generation
 
-**Model reviews → M1 Role Classifier** (`/review/m1`) walks through M1's problem, the CSAbstruct data, the model as
-implemented, training, baselines against published results (micro-F1) and the results, with a live demo on the
-trained checkpoint; every number is read from `results/`. The executed evaluation notebook is
-[notebooks/m1_role_classifier_review.ipynb](notebooks/m1_role_classifier_review.ipynb) (`make notebook` re-runs it).
+Qwen3-4B runs locally through Ollama and receives retrieved evidence and explanation instructions. It generates structured claims with paragraph citations. The extractive baseline produces only a quick summary. The deep and visual modes require a language model.
 
-![M1 review page: results section](docs/img/m1_review_results.png)
+**Current mode:** zero-shot generation, not a team-fine-tuned Qwen model. The repository contains a planned QLoRA configuration (`configs/m3_full.yaml`) using 4-bit loading, rank 16, alpha 32 and supervised training data built from SciTLDR, QASPER and silver cards; training and evaluation remain pending.
 
-## Quick start
+### M4 — Claim verification
 
-Python 3.11+ and Node.js 20.19+ are needed.
+The tiny cross-encoder jointly processes a claim and evidence with a Transformer (128-dimensional hidden state, four attention heads, two layers). It learns to distinguish supported claims from synthetic errors including negation, entities, numbers, comparative errors and unrelated statements, using SciTLDR-A proxy data. Thresholds are calibrated on development data. Rejected generated claims may be rewritten once and then withheld if still unsupported. The planned full verifier uses DeBERTa-v3-base with SciFact and synthetic errors.
+
+## 5. Experimental evaluation
+
+The following tables are **historical measured results** from the repository's tiny CPU experiments, not results from the newly trained checkpoints. Three-seed means are shown unless noted otherwise. Full CSV files and standard deviations are retained in [`results/`](results/).
+
+### M1 — CSAbstruct test
+
+| Method | Micro-F1 | Macro-F1 |
+| --- | ---: | ---: |
+| Majority classifier | 0.312 | 0.095 |
+| TF-IDF + logistic regression | 0.661 | 0.599 |
+| BiLSTM without context | 0.650 | 0.664 |
+| BiLSTM with context | 0.761 | 0.750 |
+| SciBERT + Context BiLSTM (Phase 2) | See run JSON | See run JSON |
+
+The historical context ablation improved macro-F1 by approximately 8.6 percentage points. OBJECTIVE was the hardest class for the historical contextual model (F1 ≈ 0.57). The new model's performance must be assessed separately.
+
+![Historical M1 macro-F1 comparison](results/figures/m1_macro_f1.png)
+
+**Published comparison — CSAbstruct, micro-F1**
+
+| Method | Published micro-F1 |
+| --- | ---: |
+| Joint SciBERT sentence encoding | 83.1% |
+| Hierarchical LSTM + attention + CRF | 81.3% |
+| SciBERT + Transformer | 78.8% |
+| SciBERT + Transformer + CRF | 78.5% |
+| PaperTrace historical contextual BiLSTM | 76.1% |
+
+Source: Cohan et al., EMNLP 2019, [Table 3](https://arxiv.org/abs/1909.04054). These are published historical benchmarks, not a current SOTA leaderboard. Differences in training exclusions and evaluation setup must be considered; macro-F1 and micro-F1 must not be mixed.
+
+### M2 — SciTLDR-AIC proxy test
+
+| Method | Recall@10 | MRR |
+| --- | ---: | ---: |
+| BM25 | 0.875 | 0.622 |
+| TF-IDF cosine | 0.887 | 0.638 |
+| Tiny bi-encoder | 0.848 | 0.582 |
+| Tiny bi-encoder + historical role prior | 0.848 | 0.587 |
+
+The learned retriever did not outperform TF-IDF in this historical experiment. On the separate QASPER test, BM25 Recall@10 was 0.625 versus 0.412 for tiny M2 (seed 0). This motivates domain-specific BGE training; the old role prior is not reused automatically with SciBERT.
+
+### M3 — SciTLDR-A baseline test
+
+| Method | ROUGE-L max | ROUGE-L mean |
+| --- | ---: | ---: |
+| Lead-1 sentence | 24.98 | 17.22 |
+| Extractive via M2 | 23.04 | 16.39 |
+| Qwen3-4B zero-shot | Pending | Pending |
+
+### M4 — SciTLDR-A synthetic error proxy test
+
+| Method | Balanced accuracy | Supported F1 | AUROC |
+| --- | ---: | ---: | ---: |
+| Lexical overlap | 0.682 | 0.737 | 0.668 |
+| TF-IDF pair features + LR | 0.771 | 0.786 | 0.822 |
+| Tiny Transformer cross-encoder | 0.820 | 0.828 | 0.875 |
+
+The tiny verifier improves over the baselines on this proxy dataset, but number and entity errors remain difficult. Its accuracy does not establish the factual consistency of generated explanations on unseen papers.
+
+### Latest Phase 2 evidence
+
+Run from the repository root after extracting the Colab export:
 
 ```bash
-make setup
+python -m json.tool results/phase2/m1_summary.json
+python -m json.tool results/phase2/dataset.json
 ```
+
+The summary's `selected` object contains the actual selected run; `macro_mean`, `micro_mean`, `runs` and `ablation_runs` document the experiment set. The evaluation export also contains `history.json`, `confusion.png`, `loss.png` and `errors.json`. Do not substitute historical baseline values for these new results. If these files are missing from a clone, obtain the team's evaluation export.
+
+### Required university KPIs
+
+| Worklet KPI | Target | Evidence / status |
+| --- | --- | --- |
+| ROUGE-L | ≥ 35 | Historical extractive max 23.04; evaluate generative outputs |
+| Extraction F1 | ≥ 80% | Independent evidence-extraction evaluation pending |
+| Factual consistency | ≥ 90% | Human-judged supported-claim evaluation pending |
+| Paper processing time | ≤ 30 s | Measure real PDFs with active models, including generation |
+
+Historical synthetic PDF smoke runs are not real-paper latency evidence. M1 classification F1 is not extraction F1, and verifier acceptance is not independent factual validation.
+
+## 6. Technology stack
+
+| Layer | Technologies |
+| --- | --- |
+| Deep learning | Python, PyTorch, Hugging Face Transformers |
+| Models | SciBERT, BiLSTM, Qwen3-4B, tiny Transformer |
+| Retrieval and metrics | BM25, TF-IDF, dense similarity, scikit-learn, ROUGE |
+| Backend | FastAPI, Uvicorn |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, Recharts |
+| Local inference | Ollama |
+| Training and experiments | Google Colab, local CPU, notebooks, Git/GitHub |
+
+## 7. Setup and live evaluation
+
+### Prerequisites
+
+Python 3.11+, Node.js 20.19+, Git, Ollama (for generation). GPU access is required for the supplied CUDA Phase 2 trainer, but local inference and tiny M2/M4 training do not require CUDA.
 
 ```bash
-make demo
+git clone https://github.com/Bhoomified/Scientific-paper-understander.git
+cd Scientific-paper-understander
+# If Phase 2 is not yet merged:
+# git switch phase-2
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip install -e . "transformers>=4.51,<5"
+make samples
 ```
 
-`make demo` (also `make app`) downloads the datasets if they are missing, trains the tiny M1, M2 and M4 checkpoints if
-they are missing, fetches the sample papers, builds the web app and serves it with the API on
-http://127.0.0.1:8000. For deep and visual explanations, install [Ollama](https://ollama.com) and run:
+### Restore model checkpoints
+
+Obtain the trusted team-generated `papertrace_m1_trained.zip` and extract it into the repository root. It contains the M1 checkpoint and Phase 2 evaluation evidence. The trained checkpoints and raw data are not stored in Git. Obtain M2/M4 checkpoints separately or train them using the commands below.
 
 ```bash
-ollama pull qwen3:4b
+unzip -o /path/to/papertrace_m1_trained.zip -d .
+ls -lh checkpoints/m1_phase2/model.pt \
+  checkpoints/m2_tiny/model.pt \
+  checkpoints/m4_tiny/model.pt
 ```
 
-Then choose `qwen3:4b` under **Settings → Generator**. [docs/DEMO.md](docs/DEMO.md) has a five-minute demo script.
+To generate missing tiny checkpoints (skip if already restored):
 
-Other targets:
-
-* `make setup`: installs the CPU requirements and the package (`pip install -e .`). GPU extras are in
-  `requirements-gpu.txt`.
-* `make data`: downloads CSAbstruct, SciTLDR, QASPER and SciFact into `data/raw/`, verifies every URL, and writes
-  the leakage exclusion list. See [data/README.md](data/README.md).
-* `make test` and `make lint`: the offline CPU test suite and ruff. [docs/TESTING.md](docs/TESTING.md) has the last
-  run.
-* `make web-test`, `make web-lint`, `make e2e`: Vitest, ESLint with the type check, and the Playwright smoke test.
-* `make train-tiny`: trains M1, M2 and M4 in tiny mode, fits the role prior and calibrates thresholds.
-* `make api` and `make web-dev`: the API alone, and the Vite dev server (port 5173) that forwards `/api` to it.
-* `make experiments-tiny figures`: reruns every executed experiment and regenerates the tables and figures.
-  `SUBSET=50 SEEDS=0` gives a quick run.
-
-## Results (executed in this PR, CPU, tiny models)
-
-These numbers come from small, randomly initialised models trained on a CPU. They check that each component trains
-and is measured correctly. They are **not** estimates of the full system, and they do not test hypotheses H1–H4.
-Tables are generated from `results/*.csv` by `scripts/make_figures.py`. Mean ± std over 3 seeds.
-
-<!-- RESULTS:m1 -->
-**M1 on CSAbstruct test** (226 abstracts, 1349 sentences; mean ± std over 3 seeds)
-
-| Model | Micro-F1 | Macro-F1 | F1 background | F1 objective | F1 method | F1 result | F1 other |
-|---|---|---|---|---|---|---|---|
-| Majority class | 0.312 ± 0.000 | 0.095 ± 0.000 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.48 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 |
-| TF-IDF + LR | 0.661 ± 0.000 | 0.599 ± 0.000 | 0.73 ± 0.00 | 0.43 ± 0.00 | 0.66 ± 0.00 | 0.66 ± 0.00 | 0.52 ± 0.00 |
-| Tiny M1 (no context BiLSTM) | 0.650 ± 0.003 | 0.664 ± 0.007 | 0.72 ± 0.01 | 0.56 ± 0.00 | 0.61 ± 0.01 | 0.62 ± 0.01 | 0.81 ± 0.03 |
-| Tiny M1 (with context BiLSTM) | 0.761 ± 0.016 | 0.750 ± 0.013 | 0.86 ± 0.01 | 0.57 ± 0.01 | 0.72 ± 0.04 | 0.75 ± 0.03 | 0.86 ± 0.01 |
-<!-- /RESULTS:m1 -->
-
-<!-- RESULTS:m2 -->
-**M2 proxy on SciTLDR-AIC test** (618 queries = gold TLDRs; positive = oracle sentence; 40.2 candidate sentences per paper on average; mean ± std over 3 seeds)
-
-| Model | Recall@1 | Recall@3 | Recall@5 | Recall@10 | MRR |
-|---|---|---|---|---|---|
-| BM25 | 0.489 ± 0.000 | 0.704 ± 0.000 | 0.783 ± 0.000 | 0.875 ± 0.000 | 0.622 ± 0.000 |
-| TF-IDF cosine | 0.506 ± 0.000 | 0.718 ± 0.000 | 0.801 ± 0.000 | 0.887 ± 0.000 | 0.638 ± 0.000 |
-| Untuned tiny encoder | 0.419 ± 0.012 | 0.626 ± 0.017 | 0.722 ± 0.014 | 0.835 ± 0.018 | 0.557 ± 0.011 |
-| Tiny M2 bi-encoder | 0.450 ± 0.011 | 0.657 ± 0.014 | 0.742 ± 0.011 | 0.848 ± 0.011 | 0.582 ± 0.006 |
-| Tiny M2 + role prior (M1) | 0.455 ± 0.008 | 0.663 ± 0.020 | 0.746 ± 0.012 | 0.848 ± 0.008 | 0.587 ± 0.002 |
-
-Dev-tuned λ per seed: 2, 0.5, 1. Paired bootstrap 95% CI of the MRR difference (role prior − plain), test: seed 0: +0.0072 [-0.0007, +0.0156]; seed 1: +0.0006 [-0.0031, +0.0044]; seed 2: +0.0065 [+0.0008, +0.0124].
-<!-- /RESULTS:m2 -->
-
-<!-- RESULTS:qasper -->
-**M2 tiny on QASPER test** (1309 questions with paragraph evidence; seed-0 M1 and M2 tiny checkpoints, trained on CSAbstruct and SciTLDR only; λ tuned on SciTLDR dev)
-
-| Model | Recall@1 | Recall@3 | Recall@5 | Recall@10 | MRR |
-|---|---|---|---|---|---|
-| BM25 | 0.174 | 0.350 | 0.464 | 0.625 | 0.449 |
-| Tiny M2 bi-encoder | 0.074 | 0.180 | 0.261 | 0.412 | 0.284 |
-| Tiny M2 + role prior (M1) | 0.079 | 0.182 | 0.265 | 0.416 | 0.289 |
-
-Paired bootstrap 95% CI of the per-question Recall@10 difference (role prior − plain, λ = 2): +0.0042 [-0.0005, +0.0090]; share of resamples with no gain: 0.043.
-<!-- /RESULTS:qasper -->
-
-<!-- RESULTS:m4 -->
-**M4 proxy on SciTLDR-A test synthetic errors** (2515 pairs; comparative: 106, entity: 189, negation: 338, none: 1236, number: 28, unrelated: 618; mean ± std over 3 seeds; thresholds calibrated on dev)
-
-| Model | Balanced acc. | F1 (supported) | AUROC | Acc. supported | Acc. number | Acc. entity | Acc. negation | Acc. comparative | Acc. unrelated |
-|---|---|---|---|---|---|---|---|---|---|
-| Lexical overlap | 0.682 ± 0.002 | 0.737 ± 0.004 | 0.668 ± 0.001 | 0.92 ± 0.02 | 0.02 ± 0.02 | 0.02 ± 0.00 | 0.04 ± 0.01 | 0.06 ± 0.02 | 0.89 ± 0.03 |
-| TF-IDF pair features + LR | 0.771 ± 0.001 | 0.786 ± 0.004 | 0.822 ± 0.001 | 0.86 ± 0.03 | 0.45 ± 0.05 | 0.11 ± 0.03 | 0.73 ± 0.02 | 0.21 ± 0.03 | 0.92 ± 0.03 |
-| Tiny M4 cross-encoder | 0.820 ± 0.004 | 0.828 ± 0.002 | 0.875 ± 0.002 | 0.89 ± 0.01 | 0.18 ± 0.04 | 0.10 ± 0.02 | 0.96 ± 0.04 | 0.65 ± 0.02 | 0.88 ± 0.02 |
-
-McNemar, tiny cross-encoder vs TF-IDF pair LR on test (b = only TF-IDF correct, c = only M4 correct): seed 0: b=147, c=268, p=3.8e-09; seed 1: b=134, c=271, p=1.4e-11; seed 2: b=143, c=259, p=9.7e-09.
-<!-- /RESULTS:m4 -->
-
-<!-- RESULTS:m3 -->
-**M3 baselines on SciTLDR-A test** (618 papers; ROUGE F1 × 100, best-matching reference (max) and averaged over references (mean))
-
-| Model | R-1 max | R-2 max | R-L max | R-1 mean | R-2 mean | R-L mean |
-|---|---|---|---|---|---|---|
-| Lead-1 sentence | 31.29 | 12.33 | 24.98 | 22.50 | 5.94 | 17.22 |
-| Extractive via M2 | 30.41 | 9.33 | 23.04 | 22.07 | 4.43 | 16.39 |
-<!-- /RESULTS:m3 -->
-
-<!-- RESULTS:e2e -->
-**End-to-end smoke run** (arXiv unreachable from this environment; synthetic PDFs used; generator: extractive baseline (copies top M2 sentence per field); retriever: dense+prior; verifier: m4; CPU)
-
-| Paper | Paragraphs | Claims shown | Withheld | TLDR verified | Parse ms | Roles ms | Retrieve ms | Generate ms | Verify ms | Total ms |
-|---|---|---|---|---|---|---|---|---|---|---|
-| SJ1Xmf-Rb | 31 | 6 | 0 | True | 35 | 55 | 28 | 58 | 41 | 218 |
-| S1xzyhR9Y7 | 31 | 6 | 0 | True | 25 | 45 | 29 | 48 | 41 | 188 |
-| HJDUjKeA- | 37 | 5 | 1 | True | 26 | 70 | 38 | 54 | 53 | 241 |
-<!-- /RESULTS:e2e -->
-
-What these runs show (details and error analysis in [docs/REPORT.md](docs/REPORT.md), Sections 16–18):
-
-* **M1:** the context BiLSTM is the clearest gain in our experiments. *Objective* stays the hardest class.
-* **M2:** the tiny bi-encoder does **not** beat BM25 or TF-IDF, either on the SciTLDR proxy or on QASPER. The role
-  prior gives a small gain whose confidence interval mostly includes zero. H2 needs the pretrained retriever.
-* **M4:** the tiny cross-encoder beats both lexical baselines (McNemar significant for every seed). It catches
-  negations but rarely swapped entity names or changed numbers, so a "verified" badge is weakest exactly there.
-* **M3:** only extractive baselines ran; lead-1 beats the M2-based extractive baseline on ROUGE.
-
-## Planned (not yet run)
-
-These experiments need a GPU, Hugging Face weights, an LLM endpoint or human annotation. None was available in the
-build session, so none of them has results. All the code exists, and
-`notebooks/colab_full_training.ipynb` runs the training steps on a Colab or Kaggle T4.
-
-| Experiment | Tests | Command |
-|---|---|---|
-| M1 full (SciBERT + context BiLSTM), 3 seeds, with and without context | context helps | `python -m papertrace.roles.train --config configs/m1_full.yaml --seed 0 --output-dir checkpoints/m1_full_seed0` (add `--set model.use_context=false` for the ablation) |
-| M2 full (BGE-small) on QASPER, then role prior | H2: Recall@10, bootstrap CI | `python -m papertrace.retrieval.train --config configs/m2_full.yaml --output-dir checkpoints/m2_full` → `python -m papertrace.retrieval.fit_prior --config configs/m2_full.yaml --m1 checkpoints/m1_full_seed0 --m2 checkpoints/m2_full` → `python experiments/m2_qasper_eval.py --m2 checkpoints/m2_full --m1 checkpoints/m1_full_seed0 --name full` |
-| M4 full (DeBERTa-v3-base) on SciFact + synthetic errors; MNLI-only baseline | domain transfer | `python -m papertrace.verification.train --config configs/m4_full.yaml --output-dir checkpoints/m4_full`; `... --config configs/m4_full_mnli.yaml --output-dir checkpoints/m4_full_mnli` |
-| M4 vs MiniCheck vs MNLI-only vs lexical | H3: balanced accuracy, McNemar | `python experiments/m4_compare.py --config configs/m4_full.yaml --verifiers checkpoints/m4_full minicheck checkpoints/m4_full_mnli lexical --name scifact_synthetic` (and `--test-jsonl` with the annotated generated claims) |
-| Silver cards from a larger open model | M3 training data | `python scripts/build_silver.py --limit 200 --verifier checkpoints/m4_full` (needs `PAPERTRACE_LLM_BASE_URL`, `PAPERTRACE_LLM_MODEL`) |
-| M3 QLoRA on Qwen3-4B | H1 | `python -m papertrace.generation.data_builder --out data/sft` → `python -m papertrace.generation.sft --config configs/m3_full.yaml` |
-| End-to-end E0 / E1 / E2 on 32 annotated test papers | H1, H4 | `python experiments/e2e_eval.py cards --pdf-dir data/annotated/pdfs --condition E2 --config configs/pipeline_full.yaml` (one run per condition), then annotate, then `python experiments/e2e_eval.py score --sheets "results/e2e_eval/*/annotations_*.csv" --compare E2:E1 E1:E0 E2:A1` |
-| Ablations A1–A6 (no verifier, no rewrite, no role prior, BM25, lexical verifier, extractive generator) | H4 | same as above with `--condition A1` … `A6` |
-| Human evaluation (8 papers per member, overlap for Cohen's kappa) | H1, H4 | annotation sheets written by `e2e_eval.py cards`; kappa is computed by `e2e_eval.py score` |
-
-**Hypotheses** (stated in the report; none is claimed to hold yet):
-
-* **H1:** fine-tuned M3 has a higher human-judged supported-claim rate than zero-shot Qwen3-4B (Wilcoxon).
-* **H2:** role priors raise evidence Recall@10 (bootstrap 95% CI).
-* **H3:** M4 beats MiniCheck on balanced accuracy for generated CS-paper claims (McNemar).
-* **H4:** removing verification causes the largest drop in supported-claim rate (ablation).
-
-## Repository layout
-
-```
-src/papertrace/   common/ parsing/ roles/ (M1) retrieval/ (M2) generation/ (M3) verification/ (M4) pipeline/ api/
-web/              React + Vite + TypeScript web app (served by FastAPI after `make web-build`)
-samples/          CC BY sample papers and their manifest
-scripts/          download_data, download_samples, demo_setup, check_leakage, dataset_stats, run_experiments,
-                  make_figures, build_silver
-experiments/      one script per results table, plus the planned GPU evaluations
-configs/          tiny and full configs per model, pipeline.yaml, pipeline_full.yaml
-notebooks/        colab_full_training.ipynb
-tests/            mirrors src/, offline, CPU
-docs/             REPORT, ARCHITECTURE, DECISIONS, CONTRIBUTIONS, TESTING, DEMO
-results/          generated CSV/JSON, tables and figures for runs executed here
+```bash
+python scripts/download_data.py --datasets scitldr
+python -m papertrace.retrieval.train --config configs/m2_tiny.yaml
+python -m papertrace.verification.train --config configs/m4_tiny.yaml
+python -m papertrace.verification.calibrate --config configs/m4_tiny.yaml
 ```
 
-## Ownership
+Do not use `make train-tiny` for this review setup: it also trains the old M1 and fits a role prior for that model.
 
-Each member owns one trained model, one system module, a share of the common files, the matching tests and four
-report chapters. Per-file and per-function details are in [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md).
+### Start Ollama, backend and frontend
 
-| Area | Vaishnavi | Bhoomi | Srinidhi | Sneha |
-| --- | --- | --- | --- | --- |
-| Trained model | M3 generator (`generation/`) | M1 roles (`roles/`) | M2 retriever (`retrieval/`) | M4 verifier (`verification/`) |
-| System module | `pipeline/`, `api/` | `parsing/` | `scripts/run_experiments.py`, `experiments/`, `scripts/make_figures.py` | `web/` (React web app) |
-| Shared files | `common/schema.py`, `common/config.py` | `common/text.py`, `common/vocab.py`, `scripts/download_data.py` | `common/metrics.py`, `common/stats.py`, `scripts/check_leakage.py` | `common/seed.py`, `common/logging.py`, `common/io.py`, CI workflow |
-| Tests | `tests/generation`, `tests/pipeline`, `tests/api` | `tests/parsing`, `tests/roles` | `tests/retrieval`, `tests/common/test_metrics_stats.py` | `tests/verification`, `web/src/**/*.test.*`, `web/e2e/`, `tests/common/test_io_seed.py` |
-| Report chapters | Introduction, Problem formulation, M3, System architecture | Dataset description, Preprocessing, M1, Limitations | Experimental setup, Results, Ablations, Error analysis | M4, Baseline comparisons, Demo, Future scope |
+Install Ollama if absent, start its server (or use the running desktop app) and ensure Qwen3-4B is available:
 
-## Licences
+```bash
+ollama list
+ollama pull qwen3:4b  # only if missing
+```
 
-Code: MIT ([LICENSE](LICENSE)). Datasets are not redistributed. Each one keeps its own licence: see
-[data/README.md](data/README.md), which says "check the original repository" wherever we could not confirm a
-licence. Model weights (SciBERT, BGE-small, DeBERTa-v3, Qwen3-4B) are downloaded from their publishers under their
-own licences.
+Terminal 1 — backend:
 
-The sample papers in `samples/` are CC BY 4.0 papers by their authors, unchanged; the screenshots in `docs/img/`
-show one of them (see [samples/README.md](samples/README.md)). The web app's npm packages keep their own licences
-(`web/package-lock.json` lists them).
+```bash
+source .venv/bin/activate
+PAPERTRACE_CONFIG=configs/pipeline_phase2.yaml \
+python -m uvicorn papertrace.api.main:app --host 127.0.0.1 --port 8000
+```
+
+Terminal 2 — frontend:
+
+```bash
+cd web
+npm ci
+npm run dev
+```
+
+Open **http://localhost:5173**. In Settings select M2 dense retrieval, Qwen3-4B through Ollama (zero-shot), M4 verifier and role prior OFF. If a checkpoint is missing, use BM25 or the lexical fallback while diagnosing the issue. Re-upload/regenerate the paper after changing settings. If the locally created `configs/pipeline_demo_local.yaml` is used instead, verify its fallback defaults and explicitly select the desired components for the demonstration.
+
+### Five-minute live demo
+
+1. Open Model Reviews → M1 Role Classifier (`http://localhost:5173/review/m1`); show the dataset, architecture, training history and comparison tables.
+2. Classify the following sentences together: “Scientific papers contain complex technical information. This study aims to improve scientific text understanding. We fine-tune SciBERT on annotated abstracts. The proposed system improves classification performance.” Discuss the predicted roles and confidence (not guaranteed labels).
+3. Open the sample QASPER paper (arXiv ID `2105.03011`) and show the quick summary, deep explanation and visual map. Click citations to inspect supporting text.
+4. Demonstrate model settings and claim verification; explain verified, rewritten and withheld outputs.
+5. Show actual experimental evidence and disclose the remaining KPI work.
+
+![Existing PaperTrace interface (historical screenshot)](docs/img/v2_summary.png)
+
+### API and tests
+
+```bash
+curl -s http://127.0.0.1:8000/api/health | python -m json.tool
+curl -s http://127.0.0.1:8000/api/components | python -m json.tool
+curl -s -X POST http://127.0.0.1:8000/api/roles/predict \
+  -H 'Content-Type: application/json' \
+  -d '{"sentences":["This study aims to improve paper understanding.","We fine-tuned SciBERT on annotated abstracts."]}' \
+  | python -m json.tool
+```
+
+The prediction response should identify `checkpoints/m1_phase2` when the Phase 2 configuration is active. Inspect component status; successful server startup alone does not prove every model loaded.
+
+```bash
+python -m pytest -q
+cd web && npm run test && npm run build
+```
+
+API documentation: http://127.0.0.1:8000/docs. Record actual test results before merging.
+
+## 8. Reproducibility and repository structure
+
+For a new CUDA training experiment, use [`notebooks/m1_phase2_colab.ipynb`](notebooks/m1_phase2_colab.ipynb), or the following on a configured GPU machine after downloading CSAbstruct and running leakage checks:
+
+```bash
+python scripts/download_data.py --datasets csabstruct
+python scripts/check_leakage.py --write --report data/m1_phase2_leakage.json
+python scripts/train_m1_phase2.py --seed 0 --batch-size 4 --epochs 8 --out results/raw/m1_phase2_run
+```
+
+The CUDA script exports `papertrace_m1_trained.zip`. Additional seeds and `--no-context` provide the basis for repeated trials and ablations. Use separate run outputs as needed. Select checkpoints using validation scores only.
+
+```text
+src/papertrace/
+  parsing/        PDF processing
+  roles/          M1 role classification
+  retrieval/      M2 evidence retrieval
+  generation/     M3 explanation generation
+  verification/   M4 claim verification
+  pipeline/       Pipeline orchestration
+  api/            FastAPI endpoints
+  common/         Shared utilities
+web/              React application
+configs/          Model and pipeline settings
+notebooks/        Training and evaluation notebooks
+scripts/          Data preparation, training exports and tools
+experiments/      Baselines, comparisons and evaluations
+results/          Metrics, plots and exported Phase 2 evidence
+checkpoints/      Local weights (gitignored)
+data/             Raw datasets (gitignored, documentation retained)
+docs/             Architecture, report, testing and demo guides
+```
+
+## 9. Limitations and next phase
+
+- Repeat M1 fine-tuning across independent seeds and compare with a SciBERT no-context ablation; report mean and standard deviation.
+- Fine-tune BGE-small on QASPER and recalibrate the role prior with the new M1 model.
+- Fine-tune Qwen3-4B using QLoRA and evaluate generated summaries against SciTLDR references.
+- Train DeBERTa-v3-base on SciFact and synthetic scientific claim errors; compare with lexical and other verifier baselines.
+- Independently annotate claims, measure evidence extraction and supported-claim rates, record real-paper processing latency, and validate the four university KPIs.
+- Evaluate domain transfer: M1 is trained on abstracts, whereas the application may classify full-paper paragraphs; generalization is not guaranteed.
+
+## 10. Team contributions
+
+| Team member | Model ownership | System responsibility |
+| --- | --- | --- |
+| Bhoomi | M1 role classifier | PDF parsing, dataset preparation |
+| Srinidhi | M2 evidence retrieval | Experiments and evaluation |
+| Vaishnavi | M3 explanation generation | Pipeline and API |
+| Sneha | M4 claim verification | Web application |
+
+See [CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md) for the original detailed ownership breakdown, [ARCHITECTURE.md](docs/ARCHITECTURE.md) for system design and [REPORT.md](docs/REPORT.md) for the full report.
+
+## 11. Research references
+
+- Cohan et al. (2019), [Pretrained Language Models for Sequential Sentence Classification](https://arxiv.org/abs/1909.04054).
+- Beltagy, Lo and Cohan (2019), [SciBERT: A Pretrained Language Model for Scientific Text](https://arxiv.org/abs/1903.10676).
+- Cachola et al. (2020), [TLDR: Extreme Summarization of Scientific Documents](https://arxiv.org/abs/2004.15011).
+- Dasigi et al. (2021), [A Dataset of Information-Seeking Questions and Answers Anchored in Research Papers](https://arxiv.org/abs/2105.03011).
+- Wadden et al. (2020), [Fact or Fiction: Verifying Scientific Claims](https://arxiv.org/abs/2004.14974).
+
+## License
+
+Source code: [MIT](LICENSE). Datasets, pretrained model weights and sample papers remain subject to their original licenses. See [data/README.md](data/README.md) and [samples/README.md](samples/README.md).
