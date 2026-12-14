@@ -183,7 +183,9 @@ export type M1Config = {
   data?: Record<string, string>;
   [key: string]: unknown;
 };
+export type Phase2Run = { seed: number; variant: string; macro_f1: number; micro_f1: number; dev_macro_f1: number; params: number; train_time_s: number; device: string; per_class: Record<string, { f1: number; precision: number; recall: number; support: number }>; confusion_matrix: number[][]; labels: string[] };
 export type M1Review = {
+  phase2?: { selected: Phase2Run; runs: Phase2Run[]; macro_mean: number; macro_std: number | null; micro_mean: number; ablation_runs: Phase2Run[] } | null;
   available: boolean; missing: string[];
   summary: ReviewSummaryRow[]; runs: ReviewRun[]; confusion: ReviewConfusion[]; confusion_seed: number | null;
   curves: ReviewCurve[]; model_stats: ReviewModelStat[]; splits: ReviewSplit[]; examples: ReviewExample[];

@@ -204,6 +204,7 @@ class M1Review(BaseModel):
     dataset: dict = Field(default_factory=dict)
     analysis: Analysis = Field(default_factory=Analysis)
     full_mode_command: str = ""
+    phase2: dict | None = None
 
 
 def _f(v) -> float | None:
@@ -346,6 +347,10 @@ def load_m1_review(results_dir: Path | None = None, configs_dir: Path | None = N
                                     "--output-dir checkpoints/m1_full_seed0")
     if (ckpt / "meta.json").is_file():
         review.vocab_size = _i(read_json(ckpt / "meta.json").get("vocab_size"))
+    if review.vocab_size is None:
+        tiny_meta = PROJECT_ROOT / "checkpoints" / "m1_tiny" / "meta.json"
+        if tiny_meta.is_file():
+            review.vocab_size = _i(read_json(tiny_meta).get("vocab_size"))
     if need["summary"].is_file():
         review.summary = _summary(need["summary"])
     if need["runs"].is_file():
@@ -376,5 +381,8 @@ def load_m1_review(results_dir: Path | None = None, configs_dir: Path | None = N
     errors = results_dir / "errors" / "m1_errors.jsonl"
     if errors.is_file():
         review.errors = [json.loads(ln) for ln in errors.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    phase2_path = results_dir / "phase2" / "m1_summary.json"
+    if phase2_path.is_file():
+        review.phase2 = read_json(phase2_path)
     review.analysis = _analysis(review.summary, review.confusion, review.published)
     return review
