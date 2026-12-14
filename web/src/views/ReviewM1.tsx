@@ -39,7 +39,7 @@ export function ReviewM1() {
   return (
     <ReviewLayout model="m1" title="M1 · Role Classifier" nav={M1_NAV}
       subtitle={<>Labels every sentence of a paper as background, objective, method, result or other. This page shows the problem, the CSAbstruct data, the model as implemented, how it was trained and how it compares, using only numbers from <code>results/</code> and <code>configs/</code>.</>}
-      badges={<><Pill tone="accent"><Cpu className="h-3 w-3" aria-hidden />tiny CPU models, trained from scratch</Pill><Pill>SciBERT full mode: planned, not yet run</Pill><RoleLegend /></>}>
+      badges={<><Pill tone="accent"><Cpu className="h-3 w-3" aria-hidden />tiny CPU models, trained from scratch</Pill><Pill>{data?.phase2 ? "Phase 2 SciBERT: recorded results" : "Phase 2 SciBERT: pending training"}</Pill><RoleLegend /></>}>
       {!data && !error && <div className="space-y-4" aria-busy="true"><Skeleton className="h-40" /><Skeleton className="h-72" /><Skeleton className="h-72" /></div>}
       {error && (
         <div role="alert" className="card flex items-start gap-3 p-5">
@@ -47,7 +47,7 @@ export function ReviewM1() {
           <div><p className="font-medium">Could not load the M1 review data.</p><p className="text-sm text-muted">{error}. Is the API running (<code>make app</code>)?</p></div>
         </div>
       )}
-      {data && <ReviewBody r={data} />}
+      {data && <><Phase2Evidence r={data} /><ReviewBody r={data} /></>}
     </ReviewLayout>
   );
 }
@@ -130,7 +130,7 @@ function ReviewBody({ r }: { r: M1Review }) {
           </div>
           <div className="card space-y-1 p-4 text-sm">
             <p className="font-medium">Why a gap is expected</p>
-            <p className="text-muted">Our model has about {int(r.model_stats.find((m) => m.variant === "tiny_context")?.params)} parameters and learns its word vectors from 11k sentences on a CPU. The published models start from SciBERT, pretrained on millions of scientific papers. Our SciBERT run (full mode) is planned.</p>
+            <p className="text-muted">Our model has about {int(r.model_stats.find((m) => m.variant === "tiny_context")?.params)} parameters and learns its word vectors from 11k sentences on a CPU. The published models start from SciBERT, pretrained on millions of scientific papers. Phase 2 results, when available, are displayed separately above.</p>
           </div>
         </div>
         <SourceNote>Table A: results/m1_roles_summary.csv. Table B: Cohan et al. (2019) Table 3; Lan et al. (2024) Table 2. Other published CSAbstruct results: to verify.</SourceNote>
@@ -288,7 +288,7 @@ function TrainingSection({ r, trainShares }: { r: M1Review; trainShares: Record<
         </div>
       </div>
       <div className="card space-y-3 border-dashed p-5" data-testid="planned-scibert">
-        <div className="flex flex-wrap items-center gap-2"><p className="font-medium">Planned: SciBERT (full mode)</p><Pill tone="warn">not yet run</Pill></div>
+        <div className="flex flex-wrap items-center gap-2"><p className="font-medium">Original full-mode proposal (Phase 1 reference)</p><Pill>historical configuration</Pill></div>
         <p className="text-sm text-muted">Same classifier with the word encoder replaced by <code>{String(full.model?.pretrained ?? "Not available")}</code>. Needs a GPU (Colab).</p>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-4">
           {([["Epochs", full.train?.epochs], ["Batch", full.train?.batch_size], ["LR encoder", full.train?.lr_encoder], ["LR head", full.train?.lr_head], ["Max tokens", full.model?.max_sentence_tokens]] as const).map(([k, v]) => (
@@ -364,7 +364,7 @@ function ResultsSection({ r }: { r: M1Review }) {
             <li>Tiny model trained from scratch on a CPU; no pretrained language knowledge.</li>
             <li>CSAbstruct covers abstracts only; PaperTrace applies M1 to full-paper paragraphs, which we have not evaluated.</li>
             <li>Confusion matrices and error examples are from one seed.</li>
-            <li>SciBERT (full mode) is planned, not yet run.</li>
+            <li>The tiny results below do not establish SciBERT performance; consult the separate Phase 2 results.</li>
           </ul>
         </div>
       </div>
@@ -383,4 +383,20 @@ function ResultsSection({ r }: { r: M1Review }) {
       <SourceNote>results/m1_roles_summary.csv, results/m1_confusion_tiny_*.json, results/curves/m1_tiny_*.csv, results/errors/m1_errors.jsonl. Observations are computed from these files by the API.</SourceNote>
     </ReviewSection>
   );
+}
+
+function Phase2Evidence({ r }: { r: M1Review }) {
+  const p = r.phase2;
+  return <section className="card space-y-4 p-5" aria-label="Phase 2 training evidence">
+    <h2 className="text-xl font-semibold">Phase 2 · SciBERT fine-tuning</h2>
+    <p className="text-sm text-muted">Scientific WordPiece tokens → SciBERT (768-D token states) → masked mean pooling → context BiLSTM (128 per direction) → five logits. Full encoder weights are updated with weighted cross-entropy and AdamW on CUDA.</p>
+    <p className="text-sm text-muted">The historical CPU experiment is retained below. Active live checkpoint: <code>{r.checkpoint}</code>.</p>
+    {!p ? <p role="status">Training evidence not imported yet. Run the Phase 2 Colab notebook and extract its export at the repository root.</p> : <>
+      <div className="grid gap-3 sm:grid-cols-3"><MetricCard label="Selected test macro-F1" value={p.selected.macro_f1.toFixed(3)} /><MetricCard label="Selected test micro-F1" value={p.selected.micro_f1.toFixed(3)} /><MetricCard label="Validation-selected seed" value={String(p.selected.seed)} /></div>
+      <p className="text-sm">{p.runs.length} contextual run(s); mean macro-F1 {p.macro_mean.toFixed(3)}{p.macro_std !== null ? ` ± ${p.macro_std.toFixed(3)}` : " (single run; no variability estimate)"}. GPU: {p.selected.device}. Parameters: {p.selected.params.toLocaleString()}.</p>
+      <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Variant</th><th>Dev macro-F1</th><th>Test macro-F1</th><th>Test micro-F1</th></tr></thead><tbody>{[...p.runs,...p.ablation_runs].map(x=><tr key={x.variant}><td>{x.variant}</td><td>{x.dev_macro_f1.toFixed(3)}</td><td>{x.macro_f1.toFixed(3)}</td><td>{x.micro_f1.toFixed(3)}</td></tr>)}</tbody></table></div>
+      <div className="space-y-2">{p.selected.labels.map(l=><div key={l} className="flex items-center gap-3 text-sm"><span className="w-24">{l}</span><div className="h-3 flex-1 rounded bg-accent-soft"><div className="h-3 rounded bg-accent" style={{width: `${100*p.selected.per_class[l].f1}%`}} /></div><span>{p.selected.per_class[l].f1.toFixed(3)}</span></div>)}</div>
+      <p className="text-sm text-muted">Published 2019 joint SciBERT: 0.831 micro-F1 (not macro-F1). Different train exclusions/architecture; benchmark reference, not proof of present-day SOTA.</p>
+    </>}
+  </section>;
 }

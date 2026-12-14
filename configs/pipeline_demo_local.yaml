@@ -1,0 +1,11 @@
+_base: pipeline_phase2.yaml
+roles:
+  enabled: true
+  checkpoint: checkpoints/m1_phase2
+retriever:
+  backend: bm25
+  role_prior: false
+generator:
+  active: extractive
+verifier:
+  backend: lexical

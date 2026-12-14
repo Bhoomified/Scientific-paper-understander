@@ -1,0 +1,1700 @@
+[
+  {
+    "abstract_id": "0",
+    "sentence": "These techniques, although working well, fail to explicitly exploit the label dependencies in an image.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we utilize recurrent neural networks (RNNs) to address this problem.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This approach has limited the extent to which we understand how these diagrams are involved in biological reasoning.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The features that make these figures distinctive as representational types, furthermore, illuminate the ways in which they are involved in biological reasoning.",
+    "gold": "objective",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Hence, our planner can be applied to urban structures, like stairs, as well as rough unstructured environments.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This paper applies a programming methodology, which we call control structure abstraction, to the backtracking technique.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The value of control structure abstraction in the context of correctness is that proofs of general properties of a class of programs with similar control structures are separated from proofs of specific properties of individual programs of the class.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In the context of efficiency, it provides sufficient conditions for correctness of an initial program which may subsequently be improved for efficiency while preserving correctness.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This paper provides a survey on state-of-the-art multi-output regression methods, that are categorized as problem transformation and algorithm adaptation methods.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In addition, we present the mostly used performance evaluation measures, publicly available data sets for multi-output regression real-world problems, as well as open-source software frameworks.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "For this purpose, an exploratory survey for the health care sector is presented.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This article discusses the issues that arise in the design and implementation of expert systems.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This approach relies only on a single output voltage measurement to reduce the system cost as well as measurement noise and disturbance injected by output current and/or inductor current measurements.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "To reduce the controller sensitivity to the system parameters, the proposed controller is developed for unknown system parameters.",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "With the availability of RGB-D cameras, it is expected that additional depth measurement will improve the accuracy.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Here we investigate a solution how to incorporate complementary depth information into a semantic segmentation framework by making use of convolutional neural networks (CNNs).",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Intelligent image analysis methods can help to automatically detect and isolate questionable images in media.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Unfortunately, these methods require vast experience to design the classifier including one or more of the popular computer vision feature descriptors.",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We propose to build a classifier based on one of the recently flourishing deep learning techniques.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The benefit is an easier system to build (no need for hand-crafting features and classifiers).",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this study, we design a deep learning architecture, which contains stacked auto-encoders and a softmax output layer, to overcome the bottleneck and aid the diagnosis of AD and its prodromal stage, Mild Cognitive Impairment (MCI).",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We propose a method of automatic machine translation evaluation that is quick, inexpensive, and language-independent, that correlates highly with human evaluation, and that has little marginal cost per run.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Conclusively, we obtain some useful information of decision tree regulation by the best model among the four.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We continue by outlining how a number of foundational contributions provided the basis for the formulation of argumentation models and their promotion in AI related settings and then consider a number of new themes that have emerged in recent years, many of which provide the principal topics of the research presented in this volume.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Qualitative data analysis suggests that participants attended to small cues online, mediated the tension between impression management pressures and the desire to present an authentic sense of self through tactics such as creating a profile that reflected their \"ideal self,\" and attempted to establish the veracity of their identity claims.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Applying uses and gratifications theory (UGT), this study examined consumers\u2019 use of one of four social networking sites (SNSs): Facebook, Twitter, Instagram, or Snapchat, for following brands, and their influence on brand community-related outcomes.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Subsequently, evidence of reliability and validity on the basis of analyzing data from a quota sample of 260 adult respondents is presented.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Implications for practice and research are then explored.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The paper then considers management perspectives and the role of maturity models in enhancing and structuring the adoption of data analytics in an organisation.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We propose a sensor-driver integrated muscle module by integrating necessarily components for tendon-driven robot which is likely to complicate.",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The module has abilities of high-tension measurability and flexible tension control.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Fake news coverage itself is diverging and becoming more autonomous topically.",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "While fact-checkers are autonomous in their selection of issues to cover, they were not influential in determining the agenda of news media overall, and their influence appears to be declining, illustrating the difficulties factcheckers face in disseminating their corrections.",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "A review of the phenomena thought to be effected by presence shows that there is still a strong need for research on this subject because little conclusive evidence exists regarding the relationship between presence and phenoma such as emotional responses to virtual stimuli.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "An investigation shows there has been substantial research for developing methods for measuring presence and research regarding factors that contribute to presence.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we design a parallel implementation of Single-linkage Hierarchical Clustering by formulating it as a Minimum Spanning Tree problem.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Our algorithm can be deployed easily in Amazon's cloud environment.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Fully differential structure and hybrid 9-bit charge-redistribution capacitive and 3-bit resistor string DAC techniques are adopted to achieve balance between high precision and small area.",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Fabricated in SMIC 0.18-\u03bcm 1P6M mixed-signal CMOS technology, the ADC only occupies 0.39mm active area and the DNL/INL achieve 0.6LSB and 0.8LSB respectively.",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "A Liberty-formatted standard cell library is established by selecting the appropriate number of fins for the pull-up and pull-down networks of each logic cell.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Finally, the power density of 7nm FinFET technology node is analyzed and compared with the 45 nm CMOS technology node for different circuits.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We propose an efficient method to generate white-box adversarial examples to trick a character-level neural classifier.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We present an improved oracle for the arc-eager transition system, which provides a set of optimal transitions for every valid parser configuration, including configurations from which the gold tree is not reachable.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In such cases, the oracle provides transitions that will lead to the best reachable tree from the given configuration.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The oracle is efficient to implement and provably correct.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we proposed a sentence encoding-based model for recognizing text entailment.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this research, 42 semi-structured interviews have been conducted with participants from 35 MNC in 11 countries.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "All participants are KMS professionals, managers and employees in MNC who are using KMS in different sectors and at different levels.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "It is example of spatio-temporal collision based computation and has infinite tape provided by two stack structures which grow continuously using collision based construction.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Therefore, it is crucial to remove the noise and outliers from the point cloud while preserving the features, in particular, its fine details.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This paper makes an attempt to present a comprehensive analysis of the state-of-the-art methods for filtering point cloud.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "HUMAN\u2013COMPUTER INTERACTION, 2005, Volume 20, pp.",
+    "gold": "method",
+    "prediction": "other"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "However, old business models could hardly fit for the E-business on the IoT. In this article, we 1) propose an IoT E-business model, which is specially designed for the IoT E-business; 2) redesign many elements in traditional E-business models; 3) realize the transaction of smart property and paid data on the IoT with the help of P2P trade based on the Blockchain and smart contract.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We also experiment our design and make a comprehensive discuss.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "It promises greater automation so as to increase both product quality and human productivity.",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This review paper introduces Bayesian optimization, highlights some of its methodological aspects, and showcases a wide range of applications.",
+    "gold": "objective",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we give an in-depth overview of SC-FDMA with focus on physical layer and resource management aspects.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This article is a brief overview of ERPs and languageprocessing research.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Additionally, it addresses current controversies concerning the interpretation of these components.",
+    "gold": "objective",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Applications of the ERP technique are illustrated with research on first and second language acquisition, bilingualism, and aphasia.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Both KCF and DCF outperform top-ranking trackers such as Struck or TLD on a 50 videos benchmark, despite running at hundreds of frames-per-second, and being implemented in a few lines of code (Algorithm 1).",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "To encourage further developments, our tracking framework was made open-source.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "These 10 aspects can be used as a checklist by management to ensure that a comprehensive plan has been defined and introduced.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We propose a semi-supervised learning method using a structure-aware loss function which is able to utilize abundant 2D data to learn 3D information.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Via extensive experiments, we show that MAN outperforms state-of-the-art approaches on popular benchmark QA datasets.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This logarithmic rate matches the best known bounds for feature selection, and indicates that L1 regularized logistic regression can be effective even if there are exponentially many irrelevant features as there are training examples.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We also give a lower-bound showing that any rotationally invariant algorithm---including logistic regression with L2 regularization, SVMs, and neural networks trained by backpropagation---has a worst case sample complexity that grows at least linearly in the number of irrelevant features.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Participants who IMed while performing the reading task took significantly longer to complete the task, indicating that concurrent IM use negatively affects efficiency.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Concurrent IM use did not affect reading comprehension scores.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Implications and future directions are discussed.",
+    "gold": "other",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This paper presents the analogue of the time or frequency scaling theorem of continuous time/frequency Fourier Transform (FT) to the realm of Discrete Fourier Transform (DFT).",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The scaling property applies to scaling by integers which are relatively prime to the length of the DFT.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "To address this research gap, we compare the problems in literature with the results of a case study at Ericsson AB in Sweden, investigating issues in the waterfall model.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The case study aims at validating or contradicting the beliefs of what the problems are in waterfall development through empirical research.",
+    "gold": "result",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "DRAMs and microprocessors became critical to the semiconductor industry, yet were unknown during the original formulation of Moore's law",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "ive Text Summarization using Sequence-to-sequence RNNs and Beyond Ramesh Nallapati IBM",
+    "gold": "background",
+    "prediction": "other"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This paper measures flow in the context of gamification and investigates the psychometric properties of the Dispositional Flow Scale-2 (DFS-2).",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We employ data gathered from users of an exercise gamification service (N = 200).",
+    "gold": "result",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Subsequently, critical success factors in each economy is drawn and compared with the other, to elicit future directions.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "3: An efficient approach to regression testing would be to execute a subset of the system test suite that provides sufficient confidence in the system behavior.",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this study, modeling and simulation of a speed sensored field-oriented control (FOC) of a permanent magnet synchronous motor (PMSM) drive is developed by using MATLAB Function blocks in MATLAB/Simulink.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "First, a MATLAB/Simulink model of the FOC of PMSM drive is developed by using MATLAB programming in MATLAB Functions similar to C coding techniques.",
+    "gold": "result",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "0: This article deals with a ring\u2013mesh network design problem arising from the deployment of an optical transport network.",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This study reports a preliminary investigation into this under-researched area.",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We establish novel results about the dynamics of stable nonlinear oscillators in the presence of perturbations, both deterministic and random.",
+    "gold": "objective",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This leads us to a precise characterisation of timing jitter and spectral dispersion, for computing which we develop efficient numerical methods.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We have collected a comprehensive list of 3343 scienti c papers that use the algorithms, have bene ted from them, or contain analyses of them.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The list is intended to serve as a source for literature surveys.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this demonstration, we introduce a tool set, RMiner, which is based on the core of WEKA, an open source data mining tool.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "As many algorithms focus on specific sets of task types and constraints only, system design has to focus on those supported by a particular algorithm, at the expense",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Since we combine region proposals with CNNs, we call the resulting model an R-CNN or Region-based Convolutional Network.",
+    "gold": "result",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Thereafter, we suggest a reference-point-based many-objective evolutionary algorithm following NSGA-II framework (we call it NSGA-III) that emphasizes population members that are nondominated, yet close to a set of supplied reference points.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "While each of the two MOEA/D methods works well on different classes of problems, the proposed NSGA-III is found to produce satisfactory results on all problems considered in this paper.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The main contribution of this paper is an approach for introducing additional context into state-of-the-art general object detection.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "While these two contributions are easily described at a high-level, a naive implementation does not succeed.",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This property, combined with the CNN/DNN algorithmic characteristics, can lead to high internal bandwidth and low external communications, which can in turn enable high-degree parallelism at a reasonable area cost.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We show that, on a subset of the largest known neural network layers, it is possible to achieve a speedup of 450.65x over a GPU, and reduce the energy by 150.31x on average for a 64-chip system.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We implement the node down to the place and route at 28nm, containing a combination of custom storage and computational units, with industry-grade interconnects.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we propose a face alignment method for large-pose face images, by combining the powerful cascaded CNN regressor method and 3DMM.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "What will 5G be?",
+    "gold": "background",
+    "prediction": "other"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "To support this, the core network will also have to reach unprecedented levels of flexibility and intelligence, spectrum regulation will need to be rethought and improved, and energy and cost efficiencies will become even more critical considerations.",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This paper discusses all of these topics, identifying key challenges for future research and preliminary 5G standardization activities, while providing a comprehensive overview of the current literature, and in particular of the papers appearing in this special issue.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We review recent advances in deep multimodal learning and highlight the state-of the art, as well as gaps and challenges in this active research field.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We first classify deep multimodal learning architectures and then discuss methods to fuse learned multimodal representations in deep-learning architectures.",
+    "gold": "objective",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We highlight two areas of research&#x02013;regularization strategies and methods that learn or optimize multimodal fusion structures&#x02013;as exciting areas for future work.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "These behavioral and roadway accident patterns can be useful to develop traffic safety control policies.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We believe that to obtain the greatest possible accident reduction effects with limited budgetary resources, it is important that measures be based on scientific and objective surveys of the causes of accidents and severity of injuries.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This paper summarizes the performance of four machine learning paradigms applied to modeling the severity of injury that occurred during traffic accidents.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This paper introduces GEOS, the first automated system to solve unaltered SAT geometry questions by combining text understanding and diagram interpretation.",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This article reports the results of an experimental ab study using MBA students as subjects to investigate the tenets of the Gorry and Scott Morton framework (Gorry and Scott Morton, 1971).",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We propose a difference-in-differences estimator to account for this selection bias by decomposing the impact of targeting into selection bias and treatment effects components.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "It is shown that the three-phase -switch rectifier (comprising three -connected bidirectional switches) is well suited for this application.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "A laboratory prototype with an output power of 5 kW is built and measurements taken from this prototype confirm the operation of the proposed current controller.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "While current research has focused on moving these vulnerable security tools into an isolated virtual machine, this approach cripples security tools by preventing them from doing active monitoring.",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This paper describes an architecture that takes a hybrid approach, giving security tools the ability to do active monitoring while still benefiting from the increased security of an isolated virtual machine.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "For this, we need to miniaturize the muscle modules.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "1 This paper describes a decentralized peer-to-peer model for building a Web crawler.",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "It requires both horizontal and vertical scalability solutions to manage Network File Systems (NFS) and load balancing DNS and HTTP requests.",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we present an architecture of a completely distributed and decentralized Peer-to-Peer (P2P) crawler called Apoidea, which is self-managing and uses geographical proximity of the web resources to the peers for a better and faster crawl.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We propose leveraging the pre-established trust formed through friend relationships within a Social network to form a dynamic\u201cSocial Cloud\u201d, enabling friends to share resources within the context of a Social network.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We believe that combining trust relationships with suitable incentive mechanisms (through financial payments or bartering) could provide much more sustainable resource sharing mechanisms.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we propose some vital modifications to the standard k-means algorithm such that it can incorporate size constraints for each cluster separately.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Following a design science approach, we developed a proof of concept prototype that has the potential to replace a trust-based coffee shop payment solution that is based on an analogue, pre-paid punch card solution.",
+    "gold": "objective",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The demonstrator provides a starting point to evaluate the strengths and weaknesses of the blockchain technology when replacing a trust-based by a trust-free transaction system.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Before therapy, brain activation did not differ between both groups of phobics.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "As compared to control subjects, phobics showed greater responses to spider vs. control videos in the insula and anterior cingulate cortex (ACC).",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We present a new image registration technique that makes use of the spatial intensity gradient of the images to find a good match using a type of Newton-Raphson iteration.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Contrastive Hebbian learning involves clamping the output neurons at desired values and letting the effect spread through feedback connections over the entire network.",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we describe the development and validation of an online gaming motivations scale based on a 3-factor model.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Data from 2,071 US participants and 645 Hong Kong and Taiwan participants is used to provide a cross-cultural validation of the developed scale.",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Analysis of actual in-game behavioral metrics is also provided to demonstrate predictive validity of the scale.",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This allows users wearing virtual or augmented reality displays to see, hear and interact with remote participants in 3D, almost as if they were present in the same physical space.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "From an audio-visual perspective, communicating and interacting with remote users edges closer to face-to-face communication.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The server phone will capture the video frames, process the video frame, and send the current frame and the markers transformation matrices to the client phone.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Moreover, we study the performance of the model in binary classification and multiclass classification, and the number of neurons and different learning rate impacts on the performance of the proposed model.",
+    "gold": "objective",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this letter, we develop a gaussian process model for clustering.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The variances of predictive values in gaussian processes learned from a training data are shown to comprise an estimate of the support of a probability density function.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "If renewable energy, or even lower cost energy, is to become prevalent energy storage is a critical component in reducing peak power demands and the intermittent nature of solar and wind power.",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "An electric economy will demand more electrification of the transportation sector and it is likely that all vehicles sold by the end of this decade will have some level of hybridization.",
+    "gold": "objective",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Energy storage capabilities in conjunction with the smart grid are expected to see a massive leap forward over the next 25 years.",
+    "gold": "objective",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In essence, a news dissemination ecosystem involves three dimensions on social media, i.e., a content dimension, a social dimension, and a temporal dimension.",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this chapter, we will review network properties for studying fake news, introduce popular network types and propose how these networks can be used to detect and mitigate fake news on social media.",
+    "gold": "objective",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This paper presents a simple end-to-end model for speech recognition, combining a convolutional network based acoustic model and a graph decoding.",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "It is trained to output letters, with transcribed speech, without the need for force alignment of phonemes.",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We propose a simple method for improving the security of hashed passwords: the maintenance of additional ``honeywords'' (false passwords) associated with each user's account.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "An auxiliary server (the ``honeychecker'') can distinguish the user password from honeywords for the login routine, and will set off an alarm if a honeyword is submitted.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we use a recurrent network to generate the model descriptions of neural networks and train this RNN with reinforcement learning to maximize the expected accuracy of the generated architectures on a validation set.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Our CIFAR-10 model achieves a test error rate of 3.84, which is only 0.1 percent worse and 1.2x faster than the current state-of-the-art model.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "On the Penn Treebank dataset, our model can compose a novel recurrent cell that outperforms the widely-used LSTM cell, and other state-of-the-art baselines.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "To reuse such tables, appropriate methods need to b e develop, which capture the structure and the content information.",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we apply the PLEX framework in the evaluation of two game prototypes that explored novel physical interactions between mobile devices using Near-Field Communication, by means of three separate studies.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "As this task can be seen as an optimization problem, the combinatorial growth of the possible solutions may be in-viable for a exhaustive search.",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper we propose a new nature-inspired feature selection technique based on the bats behaviour, which has never been applied to this context so far.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "To enhance the understanding of machine learning and its use in decision support systems, we report the results of our content analysis of design-oriented research published between 1994 and 2013 in major Information Systems outlets.",
+    "gold": "objective",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The findings suggest that the usefulness of machine learning for supporting decision-makers is dependent on the task, the phase of decision-making, and the applied technologies.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We also report about the advantages and limitations of prior research, the applied evaluation methods and implications for future decision support research.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "only yield very small improvements or even a decrease in accuracy.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "At the same time, higher-level methods increase the processing and storage cost dramatically.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This makes them hard to use on large collections.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we have surveyed these challenges and corresponding solutions in a brief manner.",
+    "gold": "result",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The significance of actually observed overlaps is estimated by comparing them with empirical null distributions generated by random shuffling of the input regions.",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we present a framework for analyzing the issues in selecting views to materialize so as to achieve the best combination of good query performance and low view maintenance.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We also map the materialized view design problem as O-l integer programming problem, whose solution can guarantee an optimal solution.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The latter, which consist in constructing new schemata, are resource-consuming and thus detrimental to intuitive use (IV).",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Relevance for the design cycle of innovative interfaces is critically reviewed, and integration with existing intuitive-use design frameworks is proposed.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This paper presents a through survey of e-banking describing definition, barriers, benefits from the customers\u2019, economy, and bank point of views, and main issues and challenges such as risk management and factors responsible for e-banking development.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The representations that can be learned by GANs may be used in a variety of applications, including image synthesis, semantic image editing, style transfer, image superresolution, and classification.",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In addition to identifying different methods for training and constructing GANs, we also point to remaining challenges in their theory and application.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "A two-layer architecture is proposed, consisting of a radio network and a network cloud, integrating various enablers such as small cells, massive MIMO, control/user plane split, NFV, and SDN.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "After identifying mood the songs will be played to make human emotion level normal.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This paper intends to apply a business model analysis methodology in order to better understand the strategic approaches of these actors.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We argue that successful business models are likely to be the ones that best address the economic peculiarities underlying this industry, like mobility, network effects and natural monopolies.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In our results, we will show that all edge paradigms should consider the advances in other paradigms.",
+    "gold": "objective",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Who are the main competitors of a given item?",
+    "gold": "background",
+    "prediction": "other"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we present a formal definition of the competitiveness between two items, based on the market segments that they can both cover.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Our evaluation of competitiveness utilizes customer reviews, an abundant source of information that is available in a wide range of domains.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We introduce a neural network model with a novel intraattention that attends over the input and continuously generated output separately, and a new training method that combines standard supervised word prediction and reinforcement learning (RL).",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we report on the development of a Mandarin-English codeswitching spontaneous speech corpus: SEAME.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Additionally, it can provide insights into the development of large vocabulary continuous speech recognition (LVCSR) for code-switching speech.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The corpus collected consists of intra-sentential code-switching utterances that are recorded under both interview and conversational settings.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This paper describes the corpus design and the analysis of collected corpus.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We describe three major challenges to successful KP deployment: (1) sufficient contribution, (2) favorable organizational culture, and (3) knowledge integration\u2014and validate these as applicable to KPs through a review of 42 empirical papers.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Addressing this goal, we develop new algorithmic techniques for learning and a refined analysis of privacy costs within the framework of differential privacy.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In our research model, it is hypothesized that good parent-child relationship positively correlates with good interpersonal relationships, which in turn are hypothesized to correlate with undesirable social anxiety.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The algorithm aims at reliably counting, with or without observations of lane-markings, the number road-lanes and identifying the index of the road-lane on the roadway that our vehicle happens to be driving on.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Finally, we present recommendations for specific managerial practices that follow from our analysis.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper however, we take a critical stance and will elaborate on the intersection between the Sharing Economy and Limits (including pinpointing potential conflicts) so as to identify and discuss a 'Limits-compliant Sharing Economy'.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We argue that even though there are limits to the Sharing Economy today, it still has potential benefits for a future of scarcity---but only if the practice of sharing is approached with a dual focus on sharing and on limits at the same time.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This paper outlines and compares three methods for automatically classifying spontaneous and non-spontaneous speech and presents the cxperimcntal results comparing the performance of the methods.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "A fundamental problem is to understand the relationship between the covariates and the (distribution of) survival times (times-to-event).",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Much of the previous work has approached the problem by viewing the survival time as the first hitting time of a stochastic process, assuming a specific form for the underlying stochastic process, using available data to learn the relationship between the covariates and the parameters of the model, and then deducing the relationship between covariates and the distribution of first hitting times (the risk).",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "However, previous models rely on strong parametric assumptions that are often violated.",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Most importantly, DeepHit smoothly handles competing risks; i.e. settings in which there is more than one possible event of interest.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper we present an implementation of the modified Becke\u2013Johnson meta-GGA functional (TB09) in the PWSCF program of Quantum ESPRESSO package via the Libxc library.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Using the functionals of TB09 we calculated the band gaps of some semiconductors and compared the resultswith previous calculations and experiments.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We developed a continuous simulation model of the inc-V process, and the initial version is used to investigate the characteristics of the inc-V compared to V. The preliminary finding from the simulations of an example project is that the inc-V process is able to improve the traditional V process by saving effort, shortening duration, and increasing product quality.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In addition, we find that the effect of awareness on the CSR\u2013value relation is reversed for firms with a poor prior reputation as corporate citizens.",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This evidence is consistent with the view that CSR activities can add value to the firm but only under certain conditions.",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper we present a generic optimization criterion BPR-Opt for personalized ranking that is the maximum posterior estimator derived from a Bayesian analysis of the problem.",
+    "gold": "objective",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "It introduces the basic data structures and programming techniques often used in efficient algorithms.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Covers use of lists, push-down stacks, queues, trees, and graphs.",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Later chapters go into sorting, searching and graphing algorithms, the string-matching algorithms, and the Schonhage-Strassen integer-multiplication algorithm.",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Provides numerous graded exercises at the end of each chapter.",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In our discussion, we cover the first steps in understanding the role of NFV in implementing CoMP, D2D communication, and ultra densified networks.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We present a rule-based approach for generation of ancient Chinese architectures from the Song dynasty.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "To demonstrate the efficiency of our approach, architectures in different styles have been generated based on their corresponding rules.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The fundamental difference between our approach and previous works is that we apply and implement the module system in digitalization of ancient Chinese architecture.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "A two-layer architecture is proposed, consisting of a radio network and a network cloud, integrating various enablers such as small cells, massive MIMO, control/user plane split, NFV, and SDN.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We demonstrate that a better approach is to utilize POS tags as a regularizer of learned representations.",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "At test time, our parser does not require predicted POS tags.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Moreover, they found that factors affecting ethical intention are situational and depend upon the ethical dilemma.",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Further research was suggested and recommended, among other things, replications with different samples.",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The present study furthers the development/validation of the IT ethical model by utilizing a large sample of students in the same organizational climate (a university).",
+    "gold": "objective",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Finally, we identify shelves by analyzing the projections.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The value of this module is demonstrated using an easy to follow example.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "It is also validated by comparing the measurements of a simple scenario with the expected values.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We introduce Decentralized Action Integrity, a security principle that prevents an untrusted trigger-action platform from misusing compromised OAuth tokens in ways that are inconsistent with any given user\u2019s set of trigger-action rules.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "4: This model works on computer words, reading and processing blocks of characters at once, so that usual arithmetic and logic operations on words can be performed in one unit of time.",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we propose a new framework for access control in IoT based on the blockchain technology.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "As a proof of concept, we establish an initial implementation with a Raspberry PI device and local blockchain.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Copyright \u00a9 2017 John Wiley & Sons, Ltd.",
+    "gold": "result",
+    "prediction": "other"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Specifically, we propose to: (a) augment Faster RCNN with a semantic segmentation network; (b) use segmentation for top-down contextual priming; (c) use segmentation to provide top-down iterative feedback using two stage training.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Finally, it referred to the enlightenment for China's manufacturing industries, to build China's Industry 4.0.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "For this purpose, data mining methods have been suggested in many previous works.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we present the LogCluster algorithm which implements data clustering and line pattern mining for textual event logs.",
+    "gold": "result",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Both a central site nonblocking protocol and a decentralized nonblocking protocol are presented.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we argue that one reason for this is the collapse of organizational intelligence required to deal with the complexities of systems development.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Over time they accept and expect poor performance while creating organizational myths that perpetuate short-term optimization.",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This paper illustrates learning failure in systems development and recommends tactics for overcoming it.",
+    "gold": "objective",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We present an informationtheoretic definition of similarity that is applicable as long as there is a probabilistic model.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "To address this problem, we propose a novel convolutional neural network variant, called Multi-scale Spatial Partition Network (MSP-Net).",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Therefore, it makes sense to design novel deep learning algorithms and systems in order to leverage the above knowledge to compute more effective word embeddings.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Our study explores these types of knowledge to define new basis for word representation, provide additional input information, and serve as auxiliary supervision in deep learning, respectively.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we implemented parallelization of the auto-associative neural network in the hybrid architecture.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "With the Xilinx Virtex-II Pro as a target device, an implementation using two pipelines operating in parallel achieves 3.9 GFLOPS.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Applications range from modeling agent behavior in the stock market, supply chains, and consumer markets, to predicting the spread of epidemics, the threat of bio-warfare, and the factors responsible for the fall of ancient civilizations.",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This tutorial describes the theoretical and practical foundations of ABMS, identifies toolkits and methods for developing agent models, and illustrates the development of a simple agent-based model.",
+    "gold": "objective",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This box is a proficient system which maintains the parameters like temperature and humidity in a controlled range recommended by the drug manufacturer and thus maintains the potency of the medicines even if the patient is travelling.",
+    "gold": "objective",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Related to this, we have developed a Host Management System (HMS) which is capable of cloud-based installation and monitoring that stores and controls the MEDIBOX functionality for further analysis and future modification in design aspects.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We use attachment theory to examine the link between Facebook users' relational orientation (in terms of attachment styles: anxiety and avoidance) and their relational activities.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The resultant field has a large capture range and forces active contours into concave regions.",
+    "gold": "result",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "To accomplish this, we assembled thirteen culturally diverse global teams from locations in Europe, Mexico, and the United States, assigning each team a project leader and task to complete.",
+    "gold": "method",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Then, it focuses on the category of multi-criteria rating recommenders \u2013 techniques that provide recommendations by modelling a user\u2019s utility for an item as a vector of ratings along several criteria.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper we propose DeepAR, a methodology for producing accurate probabilistic forecasts, based on training an auto-regressive recurrent network model on a large number of related time series.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Several classes of search strategies are then analyzed and compared in terms of their relative capabilities and computational complexities.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In order to overcome the difficulty to directly learn the distribution of high-dimensional image data, we divide the task into initialization and texture-refinement as two separate steps and model each step with a deep neural network.",
+    "gold": "objective",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Employing the asymptotic statistical characteristics and the numerical performance of the test, we analyze the sensitivity of the MIMO radar with respect to changes in the cross-correlation levels of the measurements.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We demonstrate the effect of the increase in the correlation among the received signals from different transmitters on the detection performance.",
+    "gold": "objective",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Therefore, early detection and diagnosis of these diseases are important.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "To this end, we propose a deep learning-based approach that automates the process of classifying banana leaves diseases.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Using Facebook as a benchmark, we consider the textual content of comments appeared on a set of public Italian pages.",
+    "gold": "objective",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We test these two learning algorithms in order to verify their classification performances on the task of hate speech recognition.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Assuming that the tree structure is available as prior knowledge, we formulate this problem as a new multi-task regularized regression called tree-guided group lasso.",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "It considers aspects of the relevant legislation and standards when applying them to real world number plates.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The varied fixing methodologies and fixing locations are discussed as well as the impact on image capture.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We propose a graph model that is able to capture social relationships of a variety of types and strengths.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Taking match recommendation as an example application of our model, we propose SAMRA, a Socially Aware Match Recommendation Algorithm that takes social relationships into account.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In these approximations the odd-order error terms are eliminated while the even-order terms are left to be taken care of by Richardson extrapolation.",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The effective local truncation error is shown to be less than for higher-order one-sided finite-difference approximations but the solutions for a test problem are shown to have comparable accuracy for both approximations.",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this paper, we introduce a framework to describe the areas of physical and virtual synergy in click and mortar enterprises, the management actions for achieving synergies and avoiding channel conflicts, and the types of benefits that may be obtained.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Case studies of ten US companies, including both business to consumer (B2C) and business to business (B2B) cases are used to illustrate the utility of the",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this work, we follow a quite different approach: We train a neural network for answering simple questions in an end-to-end manner, leaving all decisions to the model.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The scope of this review will be on core methods of CI, including artificial neural networks, fuzzy systems, evolutionary computation, artificial immune systems, swarm intelligence, and soft computing.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We present a fast algorithm for computing approximate quantiles in high speed data streams with deterministic error bounds.",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Finally, the performance of the proposed principal component logistic regression model is analyzed by developing a simulation study where different methods for selecting the optimum principal components are compared.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "But, in particular, we develop a co-occurrence probability informed search strategy for the problem.",
+    "gold": "objective",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "To that end, we built a Gaussian process emulator.",
+    "gold": "objective",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The route posed a large variety of difficult traffic scenarios including intersections with and without traffic lights, roundabouts, and narrow passages with oncoming traffic.",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This paper gives an overview of the autonomous vehicle and presents details on vision and radar-based perception, digital road maps and video-based self-localization, as well as motion planning in complex urban scenarios.",
+    "gold": "objective",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We present here a new algorithm for segmentation of intensity images which is robust, rapid, and free of tuning parameters.",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In this correspondence, we present the algorithm, discuss briefly its properties, and suggest two ways in which it can be employed, namely, by using manual seed selection or by automated procedures.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We find that superimposing CobiT's conceptual model onto audit relevant assessments made by a panel of highly experienced IT auditors confirms the internal consistency between the underlying constructs of CobiT. Furthermore, we find that CobiT's conceptual model predicts auditor behavior in the field related to their seeking help and giving help as evidenced by their postings to a general IT audit listserv.",
+    "gold": "background",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This talk will provide an introduction to various circuit aging mechanisms and will then discuss research that develops computer-aided design techniques for estimating and enhancing the reliability of large digital circuits, examining solutions that could practically be applied to analyze or improve the lifetime of a design while maintaining consistency to accurate device-level models and the associated physics.",
+    "gold": "result",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "In our previous work, we presented a lightweight instantiation of a BC particularly geared for use in IoT by eliminating the Proof of Work (POW) and the concept of coins.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "Our approach was exemplified in a smart home setting and consists of three main tiers namely: cloud storage, overlay, and smart home.",
+    "gold": "background",
+    "prediction": "method"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We show that our proposed BC-based smart home framework is secure by thoroughly analysing its security with respect to the fundamental security goals of confidentiality, integrity, and availability.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We report results with state-of-the-art exact and heuristic methods.",
+    "gold": "method",
+    "prediction": "result"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This requires models that take into consideration the other agent's intended actions in one's own planning.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We present a real-time motion planning framework that brings together a few key components including intention inference by reasoning counterfactually about potential motion of the other agents as they work towards different goals.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "We propose to extend the architectural description with slices and composition mechanisms to prevent this crosscutting and perform an initial exploration of these concepts in an Online Auction system.",
+    "gold": "method",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "This paper describes an algorithm to compute the envelope of a set of points in a plane, which generates convex or non-convex hulls that represent the area occupied by the given points.",
+    "gold": "objective",
+    "prediction": "background"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "The purposes of this paper are to review the microinstruction sequencing capabilities of several microprogrammed computers; to determine whether these sequencing capabilities permit easy implementation of the control constructs of flowchartable program logic in modular microcode; and to present a set of microinstruction sequencing functions which will support \"structured\" microprogramming.",
+    "gold": "background",
+    "prediction": "objective"
+  },
+  {
+    "abstract_id": "0",
+    "sentence": "However, the experiments by Weber and Balzer which demonstrated the possibilities for increasing computation speeds, decreasing main memory space usage, and easing the task of applications programming by means of special purpose instruction sets implemented in microcode were performed some time ago.",
+    "gold": "background",
+    "prediction": "result"
+  }
+]

@@ -1,0 +1,38 @@
+{
+  "train": {
+    "abstracts": 1642,
+    "sentences": 11175,
+    "classes": {
+      "background": 3553,
+      "objective": 1314,
+      "method": 3568,
+      "result": 2395,
+      "other": 345
+    },
+    "sha256": "0d184597fc87640e0a51d439ed3e3ccff68a28125da6151a3e86005b202829b1"
+  },
+  "dev": {
+    "abstracts": 289,
+    "sentences": 1984,
+    "classes": {
+      "background": 668,
+      "objective": 235,
+      "method": 610,
+      "result": 406,
+      "other": 65
+    },
+    "sha256": "37d8fc9a932516b290afacd4d294111141ce31c503260de8be145bd4b28d62f5"
+  },
+  "test": {
+    "abstracts": 226,
+    "sentences": 1349,
+    "classes": {
+      "background": 493,
+      "objective": 155,
+      "method": 421,
+      "result": 219,
+      "other": 61
+    },
+    "sha256": "de6dfac6e8efed842b45764b1b1c551d72d14da849022544bba95a8a1dcc09cc"
+  }
+}

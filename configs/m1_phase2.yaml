@@ -1,0 +1,17 @@
+# Full SciBERT fine-tuning; no frozen encoder, no test-driven tuning.
+_base: m1_full.yaml
+output_dir: checkpoints/m1_phase2
+model:
+  dropout: 0.2
+  context_hidden: 128
+  max_sentence_tokens: 128
+train:
+  device: cuda
+  amp: true
+  epochs: 8
+  batch_size: 4
+  eval_batch_size: 4
+  lr_encoder: 2.0e-5
+  lr_head: 5.0e-4
+  patience: 2
+  warmup_ratio: 0.1

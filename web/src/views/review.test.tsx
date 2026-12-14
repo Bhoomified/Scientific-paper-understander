@@ -40,7 +40,7 @@ describe("M1 review page", () => {
     const macro = within(screen.getByTestId("chart-macro_f1")).getByRole("img");
     expect(macro.getAttribute("aria-label")).toContain("Tiny M1 (with context BiLSTM) 0.699");
     expect(within(screen.getByTestId("chart-class-share")).getByRole("img").getAttribute("aria-label")).toContain("test: background 37.0%");
-    expect(screen.getByTestId("planned-scibert")).toHaveTextContent("not yet run");
+    expect(screen.getByTestId("planned-scibert")).toHaveTextContent("historical configuration");
     expect(screen.getByTestId("baselines-table")).not.toHaveTextContent(/state of the art|SOTA/i);
   });
 
