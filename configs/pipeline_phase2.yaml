@@ -1,0 +1,6 @@
+_base: pipeline.yaml
+roles:
+  checkpoint: checkpoints/m1_phase2
+retriever:
+  # Existing role-prior calibration was trained with tiny M1; refit before enabling.
+  role_prior: false

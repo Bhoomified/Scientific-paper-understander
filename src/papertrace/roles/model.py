@@ -39,11 +39,12 @@ class TinySentenceEncoder(nn.Module):
 class HFSentenceEncoder(nn.Module):
     """Pretrained transformer (e.g. SciBERT) with mean pooling (``full`` mode)."""
 
-    def __init__(self, name_or_path: str):
+    def __init__(self, name_or_path: str, config_path: str | None = None):
         super().__init__()
-        from transformers import AutoModel
+        from transformers import AutoConfig, AutoModel
 
-        self.model = AutoModel.from_pretrained(name_or_path)
+        self.model = (AutoModel.from_config(AutoConfig.from_pretrained(config_path))
+                      if config_path else AutoModel.from_pretrained(name_or_path))
         self.out_dim = self.model.config.hidden_size
 
     def forward(self, input_ids: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
@@ -83,7 +84,7 @@ class RoleClassifier(nn.Module):
         return self.classifier(self.dropout(gathered))  # (B, S, C)
 
 
-def build_model(cfg: dict, vocab_size: int | None = None, n_labels: int = 5) -> RoleClassifier:
+def build_model(cfg: dict, vocab_size: int | None = None, n_labels: int = 5, encoder_config: str | None = None) -> RoleClassifier:
     m = cfg["model"]
     if cfg["mode"] == "tiny":
         if vocab_size is None:
@@ -91,7 +92,7 @@ def build_model(cfg: dict, vocab_size: int | None = None, n_labels: int = 5) -> 
         encoder = TinySentenceEncoder(vocab_size, m.get("embed_dim", 128), m.get("encoder_hidden", 128),
                                       m.get("dropout", 0.1))
     else:
-        encoder = HFSentenceEncoder(m["pretrained"])
+        encoder = HFSentenceEncoder(m["pretrained"], encoder_config)
     return RoleClassifier(encoder, n_labels, m.get("use_context", True), m.get("context_hidden", 256),
                           m.get("dropout", 0.1))
 
@@ -106,6 +107,8 @@ def save_checkpoint(directory: str | Path, model: RoleClassifier, tokenizer, cfg
     directory.mkdir(parents=True, exist_ok=True)
     torch.save(model.state_dict(), directory / "model.pt")
     tokenizer.save(directory / "tokenizer")
+    if isinstance(model.encoder, HFSentenceEncoder):
+        model.encoder.model.config.save_pretrained(directory / "encoder_config")
     vocab_size = len(tokenizer.vocab) if hasattr(tokenizer, "vocab") else None
     write_json(directory / "meta.json", {"config": cfg, "labels": labels, "vocab_size": vocab_size, **(extra or {})})
     return directory
@@ -117,7 +120,9 @@ def load_checkpoint(directory: str | Path, device: str = "cpu"):
     meta = read_json(directory / "meta.json")
     cfg = meta["config"]
     tokenizer = load_tokenizer(directory / "tokenizer", cfg["model"].get("max_sentence_tokens", 64))
-    model = build_model(cfg, meta.get("vocab_size"), len(meta["labels"]))
+    encoder_cfg = directory / "encoder_config"
+    model = build_model(cfg, meta.get("vocab_size"), len(meta["labels"]),
+                        str(encoder_cfg) if encoder_cfg.is_dir() else None)
     model.load_state_dict(torch.load(directory / "model.pt", map_location=device))
     model.to(device).eval()
     return model, tokenizer, meta

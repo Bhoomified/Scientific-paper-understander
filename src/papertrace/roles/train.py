@@ -6,8 +6,8 @@
 from __future__ import annotations
 
 import argparse
-import copy
 import time
+from contextlib import nullcontext
 from pathlib import Path
 
 import numpy as np
@@ -51,10 +51,10 @@ def predict_docs(model: RoleClassifier, docs: list[Document], tokenizer, max_tok
     model.eval()
     out = []
     for batch in iterate_batches(docs, batch_size):
-        b = collate(batch, tokenizer, max_tokens)
+        b = {k: v.to(next(model.parameters()).device) for k, v in collate(batch, tokenizer, max_tokens).items()}
         probs = torch.softmax(model(b["input_ids"], b["attention_mask"], b["doc_index"]), -1)
         for i, d in enumerate(batch):
-            out.append(probs[i, : len(d.sentences)].numpy())
+            out.append(probs[i, : len(d.sentences)].cpu().numpy())
     return out
 
 
@@ -64,7 +64,7 @@ def evaluate(model: RoleClassifier, docs: list[Document], tokenizer, max_tokens:
     model.eval()
     gold, pred, losses = [], [], []
     for batch in iterate_batches(docs, batch_size):
-        b = collate(batch, tokenizer, max_tokens)
+        b = {k: v.to(next(model.parameters()).device) for k, v in collate(batch, tokenizer, max_tokens).items()}
         logits = model(b["input_ids"], b["attention_mask"], b["doc_index"])
         if loss_fn is not None:
             losses.append(loss_fn(logits.reshape(-1, logits.size(-1)), b["labels"].reshape(-1)).item())
@@ -77,19 +77,30 @@ def evaluate(model: RoleClassifier, docs: list[Document], tokenizer, max_tokens:
     return rep
 
 
-def train_epoch(model, docs, tokenizer, cfg, optimizer, scheduler, loss_fn, epoch: int, seed: int) -> float:
+def train_epoch(model, docs, tokenizer, cfg, optimizer, scheduler, loss_fn, epoch: int, seed: int, scaler=None) -> float:
     model.train()
     t = cfg["train"]
     losses = []
     for batch in iterate_batches(docs, t["batch_size"], shuffle=True, seed=seed * 1000 + epoch):
-        b = collate(batch, tokenizer, cfg["model"]["max_sentence_tokens"])
-        logits = model(b["input_ids"], b["attention_mask"], b["doc_index"])
-        loss = loss_fn(logits.reshape(-1, logits.size(-1)), b["labels"].reshape(-1))
-        optimizer.zero_grad()
-        loss.backward()
-        nn.utils.clip_grad_norm_(model.parameters(), t.get("grad_clip", 1.0))
-        optimizer.step()
-        scheduler.step()
+        b = {k: v.to(next(model.parameters()).device) for k, v in collate(batch, tokenizer, cfg["model"]["max_sentence_tokens"]).items()}
+        optimizer.zero_grad(set_to_none=True)
+        with torch.autocast(device_type="cuda", dtype=torch.float16) if scaler is not None else nullcontext():
+            logits = model(b["input_ids"], b["attention_mask"], b["doc_index"])
+            loss = loss_fn(logits.reshape(-1, logits.size(-1)), b["labels"].reshape(-1))
+        if scaler is not None:
+            scaler.scale(loss).backward()
+            scaler.unscale_(optimizer)
+            nn.utils.clip_grad_norm_(model.parameters(), t.get("grad_clip", 1.0))
+            before = scaler.get_scale()
+            scaler.step(optimizer)
+            scaler.update()
+            if scaler.get_scale() >= before:
+                scheduler.step()
+        else:
+            loss.backward()
+            nn.utils.clip_grad_norm_(model.parameters(), t.get("grad_clip", 1.0))
+            optimizer.step()
+            scheduler.step()
         losses.append(loss.item())
     return float(np.mean(losses))
 
@@ -117,21 +128,24 @@ def train(cfg: dict, subset: int | None = None, seed: int | None = None, output_
     tokenizer = build_tokenizer(cfg["mode"], (s for doc in train_docs for s in doc.sentences), m.get("pretrained"),
                                 m["max_sentence_tokens"], m.get("min_freq", 2), m.get("max_vocab", 30000))
     model = build_model(cfg, len(tokenizer.vocab) if hasattr(tokenizer, "vocab") else None, len(LABELS))
-    loss_fn = nn.CrossEntropyLoss(weight=class_weights(train_docs), ignore_index=-100)
     t = cfg["train"]
+    device = torch.device(t.get("device", "cpu"))
+    model.to(device)
+    loss_fn = nn.CrossEntropyLoss(weight=class_weights(train_docs).to(device), ignore_index=-100)
+    scaler = torch.amp.GradScaler("cuda") if device.type == "cuda" and t.get("amp", False) else None
     steps = t["epochs"] * ((len(train_docs) + t["batch_size"] - 1) // t["batch_size"])
     optimizer = make_optimizer(model, cfg)
     scheduler = warmup_linear(optimizer, steps, t.get("warmup_ratio", 0.1))
     history, best, best_state, bad_epochs = [], -1.0, None, 0
     start = time.perf_counter()
     for epoch in range(1, t["epochs"] + 1):
-        train_loss = train_epoch(model, train_docs, tokenizer, cfg, optimizer, scheduler, loss_fn, epoch, seed)
-        dev = evaluate(model, dev_docs, tokenizer, m["max_sentence_tokens"], loss_fn)
+        train_loss = train_epoch(model, train_docs, tokenizer, cfg, optimizer, scheduler, loss_fn, epoch, seed, scaler)
+        dev = evaluate(model, dev_docs, tokenizer, m["max_sentence_tokens"], loss_fn, batch_size=t.get("eval_batch_size", 32))
         history.append({"epoch": epoch, "train_loss": train_loss, "dev_loss": dev["loss"], "dev_macro_f1": dev["macro_f1"]})
         log.info("epoch %d train_loss %.4f dev_loss %.4f dev_macro_f1 %.4f", epoch, train_loss, dev["loss"],
                  dev["macro_f1"])
         if dev["macro_f1"] > best:
-            best, best_state, bad_epochs = dev["macro_f1"], copy.deepcopy(model.state_dict()), 0
+            best, best_state, bad_epochs = dev["macro_f1"], {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}, 0
         else:
             bad_epochs += 1
             if bad_epochs >= t.get("patience", 2):
@@ -139,13 +153,13 @@ def train(cfg: dict, subset: int | None = None, seed: int | None = None, output_
                 break
     train_time = time.perf_counter() - start
     model.load_state_dict(best_state)
-    dev = evaluate(model, dev_docs, tokenizer, m["max_sentence_tokens"], loss_fn)
+    dev = evaluate(model, dev_docs, tokenizer, m["max_sentence_tokens"], loss_fn, batch_size=t.get("eval_batch_size", 32))
     result = {"seed": seed, "history": history, "dev": dev, "params": count_parameters(model),
-              "train_time_s": train_time, "n_train_docs": len(train_docs)}
+              "train_time_s": train_time, "n_train_docs": len(train_docs), "device": str(device)}
     if test_docs:
         n_sent = sum(len(doc.sentences) for doc in test_docs)
         t0 = time.perf_counter()
-        result["test"] = evaluate(model, test_docs, tokenizer, m["max_sentence_tokens"], loss_fn)
+        result["test"] = evaluate(model, test_docs, tokenizer, m["max_sentence_tokens"], loss_fn, batch_size=t.get("eval_batch_size", 32))
         result["infer_ms_per_sentence"] = 1000 * (time.perf_counter() - t0) / max(1, n_sent)
         result["test_docs"] = test_docs
     result["model"], result["tokenizer"] = model, tokenizer
